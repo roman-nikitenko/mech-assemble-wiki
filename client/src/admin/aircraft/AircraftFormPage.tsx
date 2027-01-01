@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAircraft, useCreateAircraft, useUpdateAircraft } from "../../api/client";
 import type { AircraftInput, MechRank } from "../../api/types";
+import {
+  EXAMPLE_AIRCRAFT_JSON,
+  aircraftImageKeys,
+  parseAircraftFile,
+  planAircraftImport,
+  type AircraftImportPlan,
+} from "../../lib/aircraftImport";
 import { ImageUploadField } from "../ImageUploadField";
+import { ImportKitDialog } from "../ImportKitDialog";
 import { QualityIcon } from "../../components/QualityIcon";
 import { AIRCRAFT_RANK_TIERS } from "../../components/RankUpPreview";
 import { STierIcon } from "../../components/STierIcon";
@@ -45,6 +53,8 @@ export function AircraftFormPage() {
   // index IS the colour rank, so a blank slot has to keep its position.
   const [rankUp, setRankUp] = useState<string[]>(["", "", "", "", ""]);
 
+  const [importing, setImporting] = useState(false);
+
   // Which aircraft the form has already been filled from. The list query can
   // refetch while the admin is typing (window focus, an invalidation), and
   // without this guard each refetch would reset the form and throw away
@@ -78,6 +88,12 @@ export function AircraftFormPage() {
     setForm((f) => ({ ...f, [key]: value }));
   }
 
+  // "Import JSON" only fills the form state; saving stays a separate press.
+  function applyImport(plan: AircraftImportPlan) {
+    setForm((f) => ({ ...f, ...plan.patch }));
+    if (plan.rankUp) setRankUp(plan.rankUp);
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     mutation.mutate(
@@ -93,9 +109,32 @@ export function AircraftFormPage() {
       <Link to="/admin/aircraft" className="text-sm text-ink-dim hover:text-accent">
         ← All aircraft
       </Link>
-      <h1 className="mt-2 text-2xl font-black tracking-tight">
-        {isEdit ? `Edit ${form.name}` : "New aircraft"}
-      </h1>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-black tracking-tight">
+          {isEdit ? `Edit ${form.name}` : "New aircraft"}
+        </h1>
+        <button
+          type="button"
+          onClick={() => setImporting(true)}
+          className="min-h-11 rounded-lg border border-edge px-4 text-sm hover:border-accent/60"
+        >
+          Import JSON
+        </button>
+      </div>
+
+      {importing && (
+        <ImportKitDialog
+          kind="aircraft"
+          example={EXAMPLE_AIRCRAFT_JSON}
+          hint="Only format and name are required. rankUp is up to 5 lines, Orange to Mythic; a blank keeps its place."
+          parse={parseAircraftFile}
+          imageKeys={aircraftImageKeys}
+          plan={planAircraftImport}
+          ready
+          onFill={applyImport}
+          onClose={() => setImporting(false)}
+        />
+      )}
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         {/* 1. Name */}

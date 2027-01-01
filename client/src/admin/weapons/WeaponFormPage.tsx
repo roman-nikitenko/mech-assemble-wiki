@@ -14,6 +14,15 @@ import { Dropdown } from "../../components/Dropdown";
 import { QualityIcon } from "../../components/QualityIcon";
 import { STierIcon } from "../../components/STierIcon";
 import { slugify } from "../../lib/slug";
+import {
+  EXAMPLE_WEAPON_JSON,
+  parseWeaponFile,
+  planWeaponImport,
+  weaponImageKeys,
+  type WeaponImportPlan,
+} from "../../lib/weaponImport";
+import { kitSummary } from "../../lib/kitImport";
+import { ImportKitDialog } from "../ImportKitDialog";
 import { ImageUploadField } from "../ImageUploadField";
 import { SkillTreeEditor } from "../skilltree/SkillTreeEditor";
 import { draftsFromNodes, serializeDrafts, type SkillDraft } from "../skilltree/skillTreeDrafts";
@@ -52,6 +61,8 @@ export function WeaponFormPage() {
   const [linkedSkills, setLinkedSkills] = useState<
     { name: string; description: string; partnerId: string }[]
   >([]);
+
+  const [importing, setImporting] = useState(false);
 
   useEffect(() => {
     if (isEdit && weapons.data) {
@@ -112,6 +123,15 @@ export function WeaponFormPage() {
     setSkins((list) => list.map((s, i) => (i === index ? { ...s, ...patch } : s)));
   }
 
+  // "Import JSON" only fills the form state; saving stays a separate press.
+  function applyImport(plan: WeaponImportPlan) {
+    setForm((f) => ({ ...f, ...plan.patch }));
+    if (plan.rankUp) setRankUp(plan.rankUp);
+    if (plan.skins) setSkins(plan.skins);
+    if (plan.skillDrafts) setSkillDrafts(plan.skillDrafts);
+    if (plan.linkedSkills) setLinkedSkills(plan.linkedSkills);
+  }
+
   const skinNameMissing = skins.some((s) => s.name.trim() === "");
   const skillNameMissing = skillDrafts.some((d) => d.type !== "Core" && d.name.trim() === "");
 
@@ -148,9 +168,45 @@ export function WeaponFormPage() {
       <Link to="/admin/weapons" className="text-sm text-ink-dim hover:text-accent">
         ← All weapons
       </Link>
-      <h1 className="mt-2 text-2xl font-black tracking-tight">
-        {isEdit ? `Edit ${form.name}` : "New weapon"}
-      </h1>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-black tracking-tight">
+          {isEdit ? `Edit ${form.name}` : "New weapon"}
+        </h1>
+        <button
+          type="button"
+          onClick={() => setImporting(true)}
+          className="min-h-11 rounded-lg border border-edge px-4 text-sm hover:border-accent/60"
+        >
+          Import JSON
+        </button>
+      </div>
+
+      {importing && (
+        <ImportKitDialog
+          kind="weapon"
+          example={EXAMPLE_WEAPON_JSON}
+          hint="Only format and name are required. parent is the position (from 0) of an earlier skill. Type, pilot and mech are matched by name."
+          summary={kitSummary}
+          parse={parseWeaponFile}
+          imageKeys={weaponImageKeys}
+          plan={(file, urls) =>
+            planWeaponImport(
+              file,
+              {
+                types: types.data ?? [],
+                pilots: pilots.data ?? [],
+                mechs: ownerMechs.data ?? [],
+                drafts: skillDrafts,
+                skins,
+              },
+              urls,
+            )
+          }
+          ready={[types, pilots, ownerMechs].every((q) => q.isSuccess)}
+          onFill={applyImport}
+          onClose={() => setImporting(false)}
+        />
+      )}
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         <div>

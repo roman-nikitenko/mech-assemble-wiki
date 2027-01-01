@@ -9,7 +9,15 @@ import {
 import type { AccessoryAttribute, AccessoryInput, MechRank } from "../../api/types";
 import { Dropdown } from "../../components/Dropdown";
 import { STierIcon } from "../../components/STierIcon";
+import {
+  EXAMPLE_ACCESSORY_JSON,
+  accessoryImageKeys,
+  parseAccessoryFile,
+  planAccessoryImport,
+  type AccessoryImportPlan,
+} from "../../lib/accessoryImport";
 import { ImageUploadField } from "../ImageUploadField";
+import { ImportKitDialog } from "../ImportKitDialog";
 
 const TIERS: MechRank[] = ["Standard", "S"];
 
@@ -35,6 +43,8 @@ export function AccessoryFormPage() {
     { name: "", value: "" },
     { name: "", value: "" },
   ]);
+
+  const [importing, setImporting] = useState(false);
 
   useEffect(() => {
     if (isEdit && accessories.data) {
@@ -67,6 +77,12 @@ export function AccessoryFormPage() {
     setAttrs((list) => list.map((a, i) => (i === index ? { ...a, ...patch } : a)));
   }
 
+  // "Import JSON" only fills the form state; saving stays a separate press.
+  function applyImport(plan: AccessoryImportPlan) {
+    setForm((f) => ({ ...f, ...plan.patch }));
+    if (plan.attributes) setAttrs(plan.attributes);
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     mutation.mutate(
@@ -88,9 +104,38 @@ export function AccessoryFormPage() {
       <Link to="/admin/accessories" className="text-sm text-ink-dim hover:text-accent">
         ← All accessories
       </Link>
-      <h1 className="mt-2 text-2xl font-black tracking-tight">
-        {isEdit ? `Edit ${form.name}` : "New accessory"}
-      </h1>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-black tracking-tight">
+          {isEdit ? `Edit ${form.name}` : "New accessory"}
+        </h1>
+        <button
+          type="button"
+          onClick={() => setImporting(true)}
+          className="min-h-11 rounded-lg border border-edge px-4 text-sm hover:border-accent/60"
+        >
+          Import JSON
+        </button>
+      </div>
+
+      {importing && (
+        <ImportKitDialog
+          kind="accessory"
+          example={EXAMPLE_ACCESSORY_JSON}
+          hint="Only format and name are required. mech is matched by name and needs tier S."
+          parse={parseAccessoryFile}
+          imageKeys={accessoryImageKeys}
+          plan={(file, urls) =>
+            planAccessoryImport(
+              file,
+              { mechs: sMechs.data ?? [], tier: form.tier ?? "Standard", mechId: form.mechId ?? null },
+              urls,
+            )
+          }
+          ready={sMechs.isSuccess}
+          onFill={applyImport}
+          onClose={() => setImporting(false)}
+        />
+      )}
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         <div>

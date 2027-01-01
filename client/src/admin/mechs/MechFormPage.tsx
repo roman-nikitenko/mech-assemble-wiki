@@ -14,12 +14,19 @@ import { QUALITY_TIERS } from "../../api/types";
 import { Dropdown } from "../../components/Dropdown";
 import { QualityIcon } from "../../components/QualityIcon";
 import { STierIcon } from "../../components/STierIcon";
-import type { MechImportPlan } from "../../lib/mechImport";
+import {
+  EXAMPLE_MECH_JSON,
+  mechImageKeys,
+  parseMechFile,
+  planMechImport,
+  type MechImportPlan,
+} from "../../lib/mechImport";
 import { slugify } from "../../lib/slug";
 import { ImageUploadField } from "../ImageUploadField";
 import { SsViewerUploadField } from "../SsViewerUploadField";
 import { SavedToast } from "../SavedToast";
-import { ImportMechDialog } from "./ImportMechDialog";
+import { kitSummary } from "../../lib/kitImport";
+import { ImportKitDialog } from "../ImportKitDialog";
 import { SkillTreeEditor } from "../skilltree/SkillTreeEditor";
 import { draftsFromNodes, serializeDrafts, type SkillDraft } from "../skilltree/skillTreeDrafts";
 
@@ -230,15 +237,27 @@ export function MechFormPage() {
       </div>
 
       {importing && (
-        <ImportMechDialog
-          context={{
-            types: types.data ?? [],
-            pilots: pilots.data ?? [],
-            weapons: weapons.data ?? [],
-            accessories: accessories.data ?? [],
-            drafts: skillDrafts,
-            skins,
-          }}
+        <ImportKitDialog
+          kind="mech"
+          example={EXAMPLE_MECH_JSON}
+          hint="Only format and name are required. parent is the position (from 0) of an earlier skill. Type, pilot, weapon and accessory are matched by name."
+          summary={kitSummary}
+          parse={parseMechFile}
+          imageKeys={mechImageKeys}
+          plan={(file, urls) =>
+            planMechImport(
+              file,
+              {
+                types: types.data ?? [],
+                pilots: pilots.data ?? [],
+                weapons: weapons.data ?? [],
+                accessories: accessories.data ?? [],
+                drafts: skillDrafts,
+                skins,
+              },
+              urls,
+            )
+          }
           ready={[types, pilots, weapons, accessories].every((q) => q.isSuccess)}
           onFill={applyImport}
           onClose={() => setImporting(false)}

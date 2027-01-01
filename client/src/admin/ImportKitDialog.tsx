@@ -1,15 +1,7 @@
 import { useRef, useState } from "react";
-import { uploadImage } from "../../api/client";
-import { imageKey } from "../../lib/eventsImport";
-import {
-  EXAMPLE_MECH_JSON,
-  mechImageKeys,
-  parseMechFile,
-  planMechImport,
-  type ImportContext,
-  type MechImportPlan,
-  type ParseMechResult,
-} from "../../lib/mechImport";
+import { uploadImage } from "../api/client";
+import { imageKey } from "../lib/eventsImport";
+import { count, type ParseResult } from "../lib/kitImport";
 
 // FileReader rather than file.text(): jsdom (the tests) has no Blob.text().
 function readText(file: File): Promise<string> {
@@ -21,23 +13,41 @@ function readText(file: File): Promise<string> {
   });
 }
 
-const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+interface FileSummary {
+  name: string;
+}
 
-/** Import JSON: choose the file (+ image files) -> preview -> Fill the form.
-    Nothing is saved to the mech; only the images are uploaded. */
-export function ImportMechDialog({
-  context,
+const KINDS = { mech: "a mech", weapon: "a weapon", pilot: "a pilot", accessory: "an accessory", aircraft: "an aircraft" };
+
+/** Import JSON for a mech, weapon, pilot, accessory or aircraft: choose the file (+ image files) ->
+    preview -> Fill the form. Nothing is saved; only the images are uploaded. */
+export function ImportKitDialog<F extends FileSummary, P extends { tierSkills: string[]; warnings: string[] }>({
+  kind,
+  example,
+  hint,
+  summary,
+  parse,
+  imageKeys,
+  plan,
   ready,
   onFill,
   onClose,
 }: {
-  context: ImportContext;
+  kind: keyof typeof KINDS;
+  example: string;
+  /** What is required and which names are matched, under the example. */
+  hint: string;
+  /** One line about the chosen file, e.g. "3 skills, 1 skin". */
+  summary?: (file: F) => string;
+  parse: (json: unknown) => ParseResult<F>;
+  imageKeys: (file: F) => string[];
+  plan: (file: F, urls?: Map<string, string>) => P;
   /** False while the catalogs load: names could not be matched yet. */
   ready: boolean;
-  onFill: (plan: MechImportPlan) => void;
+  onFill: (plan: P) => void;
   onClose: () => void;
 }) {
-  const [parsed, setParsed] = useState<ParseMechResult | null>(null);
+  const [parsed, setParsed] = useState<ParseResult<F> | null>(null);
   const [images, setImages] = useState<File[]>([]);
   const [progress, setProgress] = useState("");
   const [uploadError, setUploadError] = useState("");
@@ -47,10 +57,10 @@ export function ImportMechDialog({
 
   const supplied = new Map(images.map((f) => [imageKey(f.name) ?? "", f]));
   const file = parsed?.ok ? parsed.value : null;
-  const needed = file ? mechImageKeys(file) : [];
+  const needed = file ? imageKeys(file) : [];
   const toUpload = needed.filter((k) => supplied.has(k));
   const missing = needed.filter((k) => !supplied.has(k));
-  const preview = file && ready ? planMechImport(file, context) : null;
+  const preview = file && ready ? plan(file) : null;
   const busy = progress !== "";
 
   async function chooseJson(e: React.ChangeEvent<HTMLInputElement>) {
@@ -58,7 +68,7 @@ export function ImportMechDialog({
     if (!chosen) return;
     setUploadError("");
     try {
-      setParsed(parseMechFile(JSON.parse(await readText(chosen))));
+      setParsed(parse(JSON.parse(await readText(chosen))));
     } catch {
       setParsed({ ok: false, message: "That file is not valid JSON." });
     }
@@ -67,7 +77,7 @@ export function ImportMechDialog({
   async function copyExample() {
     try {
       // Only available on https and localhost, and the browser may refuse.
-      await navigator.clipboard.writeText(EXAMPLE_MECH_JSON);
+      await navigator.clipboard.writeText(example);
       setCopyLabel("Copied ✓");
     } catch {
       setCopyLabel("Copy failed — select the text");
@@ -82,7 +92,7 @@ export function ImportMechDialog({
         setProgress(`Uploading images ${i + 1}/${toUpload.length}…`);
         if (!uploaded.current.has(key)) uploaded.current.set(key, await uploadImage(supplied.get(key)!));
       }
-      onFill(planMechImport(file, context, uploaded.current));
+      onFill(plan(file, uploaded.current));
       onClose();
     } catch (err) {
       setProgress("");
@@ -91,32 +101,31 @@ export function ImportMechDialog({
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Import mech" className="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4">
+    <div role="dialog" aria-modal="true" aria-label={`Import ${kind}`} className="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4">
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-edge bg-surface p-6">
-        <h2 className="text-lg font-bold">Import a mech from JSON</h2>
+        <h2 className="text-lg font-bold">Import {KINDS[kind]} from JSON</h2>
         <p className="mt-1 text-sm text-ink-dim">
-          This only fills the form. Fields the file mentions are replaced (skills, skins and linked skills as a whole);
-          the rest stay. Nothing is saved until you press the form's save button.
+          This only fills the form. Fields the file mentions are replaced (lists as a whole); the rest stay. Nothing is
+          saved until you press the form's save button.
         </p>
 
         <details className="mt-3 rounded-lg border border-edge p-3 text-xs">
           <summary className="cursor-pointer font-semibold">Example of the expected JSON</summary>
           <p className="mt-2 text-ink-dim">
-            Only <code>name</code> is required. <code>parent</code> is the position (from 0) of an earlier skill. Type,
-            pilot, weapon and accessory are matched by name.
+            {hint}
           </p>
           <button type="button" onClick={copyExample} className="mt-2 min-h-11 rounded-lg border border-edge px-4 hover:border-accent/60">
             {copyLabel}
           </button>
-          <pre className="mt-2 max-h-64 overflow-auto rounded bg-bg p-2">{EXAMPLE_MECH_JSON}</pre>
+          <pre className="mt-2 max-h-64 overflow-auto rounded bg-bg p-2">{example}</pre>
         </details>
 
-        <label className="mt-4 block text-sm font-semibold" htmlFor="mech-json">Mech JSON file</label>
-        <input id="mech-json" type="file" accept=".json,application/json" onChange={chooseJson} disabled={busy} className="mt-1 block w-full text-sm" />
+        <label className="mt-4 block text-sm font-semibold" htmlFor="import-json">{kind[0].toUpperCase() + kind.slice(1)} JSON file</label>
+        <input id="import-json" type="file" accept=".json,application/json" onChange={chooseJson} disabled={busy} className="mt-1 block w-full text-sm" />
 
-        <label className="mt-3 block text-sm font-semibold" htmlFor="mech-images">Image files</label>
+        <label className="mt-3 block text-sm font-semibold" htmlFor="import-images">Image files</label>
         <input
-          id="mech-images" type="file" accept="image/*" multiple disabled={busy}
+          id="import-images" type="file" accept="image/*" multiple disabled={busy}
           onChange={(e) => setImages([...(e.target.files ?? [])])}
           className="mt-1 block w-full text-sm"
         />
@@ -129,8 +138,8 @@ export function ImportMechDialog({
         {preview && file && (
           <div className="mt-3 space-y-2 text-sm">
             <p>
-              <b>{file.name}</b>: {count(file.skills?.length ?? 0, "skill")}, {count(file.skins?.length ?? 0, "skin")},{" "}
-              {count(file.linkedSkills?.length ?? 0, "linked skill")}
+              <b>{file.name}</b>
+              {summary && `: ${summary(file)}`}
             </p>
             {preview.tierSkills.length > 0 && <p>Given from a quality tier: {preview.tierSkills.join("; ")}</p>}
             {toUpload.length > 0 && <p>Will upload {count(toUpload.length, "image")}.</p>}
