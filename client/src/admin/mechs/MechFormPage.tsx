@@ -14,12 +14,24 @@ import { QUALITY_TIERS } from "../../api/types";
 import { Dropdown } from "../../components/Dropdown";
 import { QualityIcon } from "../../components/QualityIcon";
 import { STierIcon } from "../../components/STierIcon";
+import {
+  EXAMPLE_MECH_JSON,
+  mechImageKeys,
+  parseMechFile,
+  planMechImport,
+  type MechImportPlan,
+} from "../../lib/mechImport";
 import { slugify } from "../../lib/slug";
 import { ImageUploadField } from "../ImageUploadField";
 import { SsViewerUploadField } from "../SsViewerUploadField";
 import { SavedToast } from "../SavedToast";
+import { kitSummary } from "../../lib/kitImport";
+import { ImportKitDialog } from "../ImportKitDialog";
 import { SkillTreeEditor } from "../skilltree/SkillTreeEditor";
-import { draftsFromNodes, serializeDrafts, type SkillDraft } from "../skilltree/skillTreeDrafts";
+import type { SkillDraft } from "../skilltree/skillTreeDrafts";
+import { mechPayload, mechState } from "../formRecords";
+import type { ImportedLevel } from "../awakening/awakeningImport";
+import { saveAwakening } from "../jsonImport/saveAwakening";
 
 const RANKS: MechRank[] = ["Standard", "S"];
 
@@ -73,51 +85,22 @@ export function MechFormPage() {
     (location.state as { justSaved?: boolean } | null)?.justSaved ?? false
   );
 
+  const [importing, setImporting] = useState(false);
+  // Awakening has its own endpoint, so imported levels wait here until the mech
+  // is saved. A new mech remounts on the edit route, hence location.state.
+  const carried = location.state as { awakening?: ImportedLevel[]; awakeningError?: string } | null;
+  const [awakening, setAwakening] = useState<ImportedLevel[] | undefined>(carried?.awakening);
+  const [awakeningError, setAwakeningError] = useState(carried?.awakeningError ?? "");
+
   // Prefill once the existing mech arrives (edit mode only).
   useEffect(() => {
     if (isEdit && existing.data) {
-      const m = existing.data;
-      setForm({
-        name: m.name,
-        slug: m.slug ?? "",
-        epithet: m.epithet,
-        typeId: m.type?.id ?? null,
-        rank: m.rank,
-        specialBonus: m.specialBonus,
-        lore: m.lore,
-        imageUrl: m.imageUrl,
-        iconUrl: m.iconUrl,
-        cardSkillIconUrl: m.cardSkillIconUrl,
-        ssViewerUrl: m.ssViewerUrl,
-        traitNames: m.traits.map((t) => t.trait.name),
-        pilotId: m.pilot?.id ?? null,
-        weaponId: m.weapon?.id ?? null,
-        accessoryId: m.accessory?.id ?? null,
-      });
-      // pad the stored list back out to the 7 visible slots
-      setRankUp([...m.rankUpPreview, "", "", "", "", "", "", ""].slice(0, 7));
-      // Stars are stored sparsely ({star, perk} rows) — spread them back
-      // into the 5 positional slots so ★3 lands in slot 3.
-      setSkins(
-        m.skins.map((s) => {
-          const bonuses = ["", "", "", "", ""];
-          for (const st of s.stars) {
-            if (st.star >= 1 && st.star <= 5) bonuses[st.star - 1] = st.perk;
-          }
-          return { name: s.name, bonuses, imageUrl: s.imageUrl };
-        })
-      );
-      setSkillDrafts(draftsFromNodes(m.skillNodes));
-      // Linked skills come back as gated nodes on the mech (linkedWeaponId set).
-      setLinkedSkills(
-        m.skillNodes
-          .filter((n) => n.linkedWeaponId)
-          .map((n) => ({
-            name: n.name ?? "",
-            description: n.description ?? "",
-            partnerId: n.linkedWeaponId!,
-          }))
-      );
+      const record = mechState(existing.data);
+      setForm(record.form);
+      setRankUp(record.rankUp);
+      setSkins(record.skins);
+      setSkillDrafts(record.skillDrafts);
+      setLinkedSkills(record.linkedSkills);
     }
   }, [isEdit, existing.data]);
 
@@ -156,38 +139,43 @@ export function MechFormPage() {
     setSkins((list) => list.map((s, i) => (i === index ? { ...s, ...patch } : s)));
   }
 
+  // "Import JSON" only fills the form state; saving stays a separate press.
+  function applyImport(plan: MechImportPlan) {
+    setForm((f) => ({ ...f, ...plan.patch }));
+    if (plan.rankUp) setRankUp(plan.rankUp);
+    if (plan.skins) setSkins(plan.skins);
+    if (plan.skillDrafts) setSkillDrafts(plan.skillDrafts);
+    if (plan.linkedSkills) setLinkedSkills(plan.linkedSkills);
+    if (plan.awakening) setAwakening(plan.awakening);
+  }
+
   const skillNameMissing = skillDrafts.some((d) => d.type !== "Core" && d.name.trim() === "");
   const skinNameMissing = skins.some((s) => s.name.trim() === "");
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    // A non-S mech can't keep a pilot — clear the link if rank was switched.
-    const payload = {
-      ...form,
-      pilotId: form.rank === "S" ? form.pilotId : null,
-      ssViewerUrl: form.rank === "S" ? form.ssViewerUrl : null,
-      rankUpPreview: rankUp,
-      // Bonuses go positionally (blanks included) — the server keeps ★
-      // numbers by index and skips the blank slots.
-      skins: skins.map((s) => ({ name: s.name.trim(), bonuses: s.bonuses, imageUrl: s.imageUrl })),
-      skills: serializeDrafts(skillDrafts),
-      // Drop incomplete rows (no name or no partner); "" description → null.
-      linkedSkills: linkedSkills
-        .filter((l) => l.name.trim() !== "" && l.partnerId !== "")
-        .map((l) => ({
-          name: l.name.trim(),
-          description: l.description.trim() || null,
-          partnerId: l.partnerId,
-        })),
-    };
+    const payload = mechPayload({ form, rankUp, skins, skillDrafts, linkedSkills });
     mutation.mutate(payload, {
-      onSuccess: (m) => {
+      onSuccess: async (m) => {
+        let failed = "";
+        if (awakening && payload.rank === "S") {
+          try {
+            await saveAwakening(m.id, awakening);
+            setAwakening(undefined);
+          } catch (err) {
+            failed = `The mech was saved, but its awakening was not: ${(err as Error).message} Save again to retry.`;
+          }
+        }
+        setAwakeningError(failed);
         if (isEdit) {
           setSaved(true);
         } else {
           // Stay in the editor — but the mech exists now, so switch to the
           // edit route (saving again must PUT, not POST a duplicate).
-          navigate(`/admin/mechs/${m.id}/edit`, { replace: true, state: { justSaved: true } });
+          navigate(`/admin/mechs/${m.id}/edit`, {
+            replace: true,
+            state: { justSaved: true, ...(failed && { awakening, awakeningError: failed }) },
+          });
         }
       },
     });
@@ -203,9 +191,47 @@ export function MechFormPage() {
       <Link to="/admin/mechs" className="text-sm text-ink-dim hover:text-accent">
         ← All mechs
       </Link>
-      <h1 className="mt-2 text-2xl font-black tracking-tight">
-        {isEdit ? `Edit ${existing.data?.name ?? ""}` : "New mech"}
-      </h1>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-black tracking-tight">
+          {isEdit ? `Edit ${existing.data?.name ?? ""}` : "New mech"}
+        </h1>
+        <button
+          type="button"
+          onClick={() => setImporting(true)}
+          className="min-h-11 rounded-lg border border-edge px-4 text-sm hover:border-accent/60"
+        >
+          Import JSON
+        </button>
+      </div>
+
+      {importing && (
+        <ImportKitDialog
+          kind="mech"
+          example={EXAMPLE_MECH_JSON}
+          hint="Only format and name are required. parent is the position (from 0) of an earlier skill. Type, pilot, weapon and accessory are matched by name."
+          summary={kitSummary}
+          parse={parseMechFile}
+          imageKeys={mechImageKeys}
+          plan={(file, urls) =>
+            planMechImport(
+              file,
+              {
+                types: types.data ?? [],
+                pilots: pilots.data ?? [],
+                weapons: weapons.data ?? [],
+                accessories: accessories.data ?? [],
+                rank: form.rank,
+                drafts: skillDrafts,
+                skins,
+              },
+              urls,
+            )
+          }
+          ready={[types, pilots, weapons, accessories].every((q) => q.isSuccess)}
+          onFill={applyImport}
+          onClose={() => setImporting(false)}
+        />
+      )}
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         <div>
@@ -602,6 +628,19 @@ export function MechFormPage() {
             + Add linked skill
           </button>
         </fieldset>
+
+        {awakening && (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-edge p-3 text-sm">
+            <span>
+              Awakening from the JSON ({awakening.length} level{awakening.length === 1 ? "" : "s"}) will be saved with the
+              mech.
+            </span>
+            <button type="button" onClick={() => setAwakening(undefined)} className="min-h-11 rounded-lg border border-edge px-3">
+              Discard
+            </button>
+          </div>
+        )}
+        {awakeningError && <p role="alert" className="text-sm text-fire">{awakeningError}</p>}
 
         {mutation.isError && <p className="text-sm text-fire">{(mutation.error as Error).message}</p>}
 

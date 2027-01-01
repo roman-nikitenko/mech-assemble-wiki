@@ -1,8 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { imageSrc, useCreateDrone, useDroneTypes, useDrones, useUpdateDrone } from "../../api/client";
 import type { DroneInput, MechRank } from "../../api/types";
+import {
+  EXAMPLE_DRONE_JSON,
+  droneImageKeys,
+  parseDroneFile,
+  planDroneImport,
+  type DroneImportPlan,
+} from "../../lib/droneImport";
 import { ImageUploadField } from "../ImageUploadField";
+import { ImportKitDialog } from "../ImportKitDialog";
+import { dronePayload, droneState } from "../formRecords";
 import { VideoUploadField } from "../VideoUploadField";
 import { Dropdown } from "../../components/Dropdown";
 import { STierIcon } from "../../components/STierIcon";
@@ -45,23 +54,19 @@ export function DroneFormPage() {
   // Level-up bonuses live as a fixed 4-row array; blanks are dropped on submit.
   const [bonuses, setBonuses] = useState<string[]>(["", "", "", ""]);
 
+  const [importing, setImporting] = useState(false);
+  // Which drone the form was filled from: a later refetch of the list must not
+  // reset the form over unsaved (or just imported) values.
+  const hydratedId = useRef<string | null>(null);
+
   useEffect(() => {
-    if (isEdit && drones.data) {
+    if (isEdit && drones.data && hydratedId.current !== id) {
       const drone = drones.data.find((d) => d.id === id);
       if (drone) {
-        setForm({
-          name: drone.name,
-          iconUrl: drone.iconUrl,
-          tier: drone.tier,
-          droneTypeId: drone.droneTypeId,
-          inheritAttack: drone.inheritAttack,
-          atk: drone.atk,
-          hp: drone.hp,
-          def: drone.def,
-          previewVideoUrl: drone.previewVideoUrl,
-          levelUpBonuses: drone.levelUpBonuses,
-        });
-        setBonuses([...drone.levelUpBonuses, "", "", "", ""].slice(0, 4));
+        hydratedId.current = drone.id;
+        const record = droneState(drone);
+        setForm(record.form);
+        setBonuses(record.bonuses);
       }
     }
   }, [isEdit, id, drones.data]);
@@ -72,10 +77,16 @@ export function DroneFormPage() {
     setForm((f) => ({ ...f, [key]: value }));
   }
 
+  // "Import JSON" only fills the form state; saving stays a separate press.
+  function applyImport(plan: DroneImportPlan) {
+    setForm((f) => ({ ...f, ...plan.patch }));
+    if (plan.bonuses) setBonuses(plan.bonuses);
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     mutation.mutate(
-      { ...form, levelUpBonuses: bonuses },
+      dronePayload({ form, bonuses }),
       { onSuccess: () => navigate("/admin/drones") }
     );
   }
@@ -87,9 +98,32 @@ export function DroneFormPage() {
       <Link to="/admin/drones" className="text-sm text-ink-dim hover:text-accent">
         ← All drones
       </Link>
-      <h1 className="mt-2 text-2xl font-black tracking-tight">
-        {isEdit ? `Edit ${form.name}` : "New drone"}
-      </h1>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-black tracking-tight">
+          {isEdit ? `Edit ${form.name}` : "New drone"}
+        </h1>
+        <button
+          type="button"
+          onClick={() => setImporting(true)}
+          className="min-h-11 rounded-lg border border-edge px-4 text-sm hover:border-accent/60"
+        >
+          Import JSON
+        </button>
+      </div>
+
+      {importing && (
+        <ImportKitDialog
+          kind="drone"
+          example={EXAMPLE_DRONE_JSON}
+          hint="Only format and name are required. type is a drone type's name; levelUpBonuses is up to 4 lines. The preview video is uploaded on the form."
+          parse={parseDroneFile}
+          imageKeys={droneImageKeys}
+          plan={(file, urls) => planDroneImport(file, { droneTypes: droneTypes.data ?? [] }, urls)}
+          ready={droneTypes.isSuccess}
+          onFill={applyImport}
+          onClose={() => setImporting(false)}
+        />
+      )}
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         {/* 1. Name */}

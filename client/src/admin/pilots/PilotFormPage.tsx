@@ -9,7 +9,16 @@ import {
 } from "../../api/client";
 import type { PilotInput } from "../../api/types";
 import { Dropdown } from "../../components/Dropdown";
+import {
+  EXAMPLE_PILOT_JSON,
+  parsePilotFile,
+  pilotImageKeys,
+  planPilotImport,
+  type PilotImportPlan,
+} from "../../lib/pilotImport";
 import { ImageUploadField } from "../ImageUploadField";
+import { ImportKitDialog } from "../ImportKitDialog";
+import { pilotPayload, pilotState } from "../formRecords";
 
 const EMPTY: PilotInput = { name: "", mechId: null };
 
@@ -32,21 +41,15 @@ export function PilotFormPage() {
   // Always four visible slots (Lv.1-4); blanks are dropped on submit.
   const [bonuses, setBonuses] = useState<string[]>(["", "", "", ""]);
 
+  const [importing, setImporting] = useState(false);
+
   useEffect(() => {
     if (isEdit && pilots.data) {
       const pilot = pilots.data.find((p) => p.id === id);
       if (pilot) {
-        setForm({
-          name: pilot.name,
-          unlockBoost: pilot.unlockBoost,
-          relationshipBonus: pilot.relationshipBonus,
-          iconUrl: pilot.iconUrl,
-          backgroundUrl: pilot.backgroundUrl,
-          mechId: pilot.mech?.id ?? null,
-          weaponId: pilot.weapon?.id ?? null,
-        });
-        // pad the stored list back out to 4 visible slots
-        setBonuses([...pilot.bonusPerLevel, "", "", "", ""].slice(0, 4));
+        const record = pilotState(pilot);
+        setForm(record.form);
+        setBonuses(record.bonuses);
       }
     }
   }, [isEdit, id, pilots.data]);
@@ -61,10 +64,16 @@ export function PilotFormPage() {
     setBonuses((list) => list.map((b, i) => (i === index ? value : b)));
   }
 
+  // "Import JSON" only fills the form state; saving stays a separate press.
+  function applyImport(plan: PilotImportPlan) {
+    setForm((f) => ({ ...f, ...plan.patch }));
+    if (plan.bonuses) setBonuses(plan.bonuses);
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     mutation.mutate(
-      { ...form, bonusPerLevel: bonuses.filter((b) => b.trim() !== "") },
+      pilotPayload({ form, bonuses }),
       { onSuccess: () => navigate("/admin/pilots") }
     );
   }
@@ -78,9 +87,34 @@ export function PilotFormPage() {
       <Link to="/admin/pilots" className="text-sm text-ink-dim hover:text-accent">
         ← All pilots
       </Link>
-      <h1 className="mt-2 text-2xl font-black tracking-tight">
-        {isEdit ? `Edit ${form.name}` : "New pilot"}
-      </h1>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-black tracking-tight">
+          {isEdit ? `Edit ${form.name}` : "New pilot"}
+        </h1>
+        <button
+          type="button"
+          onClick={() => setImporting(true)}
+          className="min-h-11 rounded-lg border border-edge px-4 text-sm hover:border-accent/60"
+        >
+          Import JSON
+        </button>
+      </div>
+
+      {importing && (
+        <ImportKitDialog
+          kind="pilot"
+          example={EXAMPLE_PILOT_JSON}
+          hint="Only format and name are required. Give mech or weapon, not both; they are matched by name."
+          parse={parsePilotFile}
+          imageKeys={pilotImageKeys}
+          plan={(file, urls) =>
+            planPilotImport(file, { mechs: sMechs.data ?? [], weapons: weapons.data ?? [] }, urls)
+          }
+          ready={sMechs.isSuccess && weapons.isSuccess}
+          onFill={applyImport}
+          onClose={() => setImporting(false)}
+        />
+      )}
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         <div>

@@ -21,7 +21,7 @@ const FILE_ALIASES: Record<string, QualityTier> = { qing: "Turquoise" };
 
 const BY_TIER: Partial<Record<QualityTier, string>> = {};
 for (const [path, url] of Object.entries(bgAssets)) {
-  const stem = (path.split("/").pop() ?? "").replace(/\.png$/, "").toLowerCase();
+  const stem = (path.split("/").pop() ?? "").replace(/\.webp$/, "").toLowerCase();
   const tier = FILE_ALIASES[stem] ?? QUALITY_TIERS.find((t) => t.toLowerCase() === stem);
   if (tier) BY_TIER[tier] = url;
 }
