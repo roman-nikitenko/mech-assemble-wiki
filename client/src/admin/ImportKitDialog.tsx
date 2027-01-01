@@ -2,24 +2,16 @@ import { useRef, useState } from "react";
 import { uploadImage } from "../api/client";
 import { imageKey } from "../lib/eventsImport";
 import { count, type ParseResult } from "../lib/kitImport";
-
-// FileReader rather than file.text(): jsdom (the tests) has no Blob.text().
-function readText(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsText(file);
-  });
-}
+import { ExampleJson } from "./ExampleJson";
+import { readText } from "./readText";
 
 interface FileSummary {
   name: string;
 }
 
-const KINDS = { mech: "a mech", weapon: "a weapon", pilot: "a pilot", accessory: "an accessory", aircraft: "an aircraft" };
+const KINDS = { mech: "a mech", weapon: "a weapon", pilot: "a pilot", accessory: "an accessory", aircraft: "an aircraft", drone: "a drone" };
 
-/** Import JSON for a mech, weapon, pilot, accessory or aircraft: choose the file (+ image files) ->
+/** Import JSON for a mech, weapon, pilot, accessory, aircraft or drone: choose the file (+ image files) ->
     preview -> Fill the form. Nothing is saved; only the images are uploaded. */
 export function ImportKitDialog<F extends FileSummary, P extends { tierSkills: string[]; warnings: string[] }>({
   kind,
@@ -51,7 +43,6 @@ export function ImportKitDialog<F extends FileSummary, P extends { tierSkills: s
   const [images, setImages] = useState<File[]>([]);
   const [progress, setProgress] = useState("");
   const [uploadError, setUploadError] = useState("");
-  const [copyLabel, setCopyLabel] = useState("Copy example");
   // Already uploaded in this dialog, so a retry after a failure skips them.
   const uploaded = useRef(new Map<string, string>());
 
@@ -71,16 +62,6 @@ export function ImportKitDialog<F extends FileSummary, P extends { tierSkills: s
       setParsed(parse(JSON.parse(await readText(chosen))));
     } catch {
       setParsed({ ok: false, message: "That file is not valid JSON." });
-    }
-  }
-
-  async function copyExample() {
-    try {
-      // Only available on https and localhost, and the browser may refuse.
-      await navigator.clipboard.writeText(example);
-      setCopyLabel("Copied ✓");
-    } catch {
-      setCopyLabel("Copy failed — select the text");
     }
   }
 
@@ -109,16 +90,7 @@ export function ImportKitDialog<F extends FileSummary, P extends { tierSkills: s
           saved until you press the form's save button.
         </p>
 
-        <details className="mt-3 rounded-lg border border-edge p-3 text-xs">
-          <summary className="cursor-pointer font-semibold">Example of the expected JSON</summary>
-          <p className="mt-2 text-ink-dim">
-            {hint}
-          </p>
-          <button type="button" onClick={copyExample} className="mt-2 min-h-11 rounded-lg border border-edge px-4 hover:border-accent/60">
-            {copyLabel}
-          </button>
-          <pre className="mt-2 max-h-64 overflow-auto rounded bg-bg p-2">{example}</pre>
-        </details>
+        <ExampleJson example={example} hint={hint} />
 
         <label className="mt-4 block text-sm font-semibold" htmlFor="import-json">{kind[0].toUpperCase() + kind.slice(1)} JSON file</label>
         <input id="import-json" type="file" accept=".json,application/json" onChange={chooseJson} disabled={busy} className="mt-1 block w-full text-sm" />

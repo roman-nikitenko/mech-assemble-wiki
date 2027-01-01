@@ -118,3 +118,23 @@ describe("Mech JSON import", () => {
     expect(await fill()).toBeDisabled();
   });
 });
+
+describe("Mech JSON import: awakening", () => {
+  it("is saved only after the mech is, as a full six-level tree", async () => {
+    const fetchMock = renderForm();
+    fetchMock.mockImplementation((input, init) =>
+      Promise.resolve(json(init?.method === "POST" && String(input).endsWith("/api/mechs") ? { id: "m9", name: "A" } : [])),
+    );
+    const puts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === "PUT");
+
+    await chooseJson({ format: MECH_FORMAT, name: "A", rank: "S", awakening: [{ n: 1, live: true }] });
+    await userEvent.click(await fill());
+    expect(screen.getByText(/Awakening from the JSON \(1 level\)/)).toBeInTheDocument();
+    expect(puts()).toHaveLength(0);
+
+    await userEvent.click(screen.getByRole("button", { name: /create mech/i }));
+    await vi.waitFor(() => expect(puts()).toHaveLength(1));
+    expect(String(puts()[0][0])).toContain("/api/awakening/mechs/m9");
+    expect(JSON.parse(String(puts()[0][1]?.body)).levels).toHaveLength(6);
+  });
+});

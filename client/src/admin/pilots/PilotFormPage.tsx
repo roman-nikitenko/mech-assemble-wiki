@@ -18,6 +18,7 @@ import {
 } from "../../lib/pilotImport";
 import { ImageUploadField } from "../ImageUploadField";
 import { ImportKitDialog } from "../ImportKitDialog";
+import { pilotPayload, pilotState } from "../formRecords";
 
 const EMPTY: PilotInput = { name: "", mechId: null };
 
@@ -46,17 +47,9 @@ export function PilotFormPage() {
     if (isEdit && pilots.data) {
       const pilot = pilots.data.find((p) => p.id === id);
       if (pilot) {
-        setForm({
-          name: pilot.name,
-          unlockBoost: pilot.unlockBoost,
-          relationshipBonus: pilot.relationshipBonus,
-          iconUrl: pilot.iconUrl,
-          backgroundUrl: pilot.backgroundUrl,
-          mechId: pilot.mech?.id ?? null,
-          weaponId: pilot.weapon?.id ?? null,
-        });
-        // pad the stored list back out to 4 visible slots
-        setBonuses([...pilot.bonusPerLevel, "", "", "", ""].slice(0, 4));
+        const record = pilotState(pilot);
+        setForm(record.form);
+        setBonuses(record.bonuses);
       }
     }
   }, [isEdit, id, pilots.data]);
@@ -80,7 +73,7 @@ export function PilotFormPage() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     mutation.mutate(
-      { ...form, bonusPerLevel: bonuses.filter((b) => b.trim() !== "") },
+      pilotPayload({ form, bonuses }),
       { onSuccess: () => navigate("/admin/pilots") }
     );
   }

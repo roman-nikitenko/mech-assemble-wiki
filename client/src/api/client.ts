@@ -72,7 +72,7 @@ export const CARD_SIZES =
 
 // Shared helper for JSON write requests. The API sends {error: "..."} for
 // 400/404/409 — we surface that message so forms can show it to the admin.
-async function sendJson<T>(path: string, method: "POST" | "PUT", body: unknown): Promise<T> {
+export async function sendJson<T>(path: string, method: "POST" | "PUT", body: unknown): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     method,
     headers: { "Content-Type": "application/json", ...adminHeaders() },

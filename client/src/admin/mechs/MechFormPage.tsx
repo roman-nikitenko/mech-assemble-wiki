@@ -28,7 +28,10 @@ import { SavedToast } from "../SavedToast";
 import { kitSummary } from "../../lib/kitImport";
 import { ImportKitDialog } from "../ImportKitDialog";
 import { SkillTreeEditor } from "../skilltree/SkillTreeEditor";
-import { draftsFromNodes, serializeDrafts, type SkillDraft } from "../skilltree/skillTreeDrafts";
+import type { SkillDraft } from "../skilltree/skillTreeDrafts";
+import { mechPayload, mechState } from "../formRecords";
+import type { ImportedLevel } from "../awakening/awakeningImport";
+import { saveAwakening } from "../jsonImport/saveAwakening";
 
 const RANKS: MechRank[] = ["Standard", "S"];
 
@@ -83,52 +86,21 @@ export function MechFormPage() {
   );
 
   const [importing, setImporting] = useState(false);
+  // Awakening has its own endpoint, so imported levels wait here until the mech
+  // is saved. A new mech remounts on the edit route, hence location.state.
+  const carried = location.state as { awakening?: ImportedLevel[]; awakeningError?: string } | null;
+  const [awakening, setAwakening] = useState<ImportedLevel[] | undefined>(carried?.awakening);
+  const [awakeningError, setAwakeningError] = useState(carried?.awakeningError ?? "");
 
   // Prefill once the existing mech arrives (edit mode only).
   useEffect(() => {
     if (isEdit && existing.data) {
-      const m = existing.data;
-      setForm({
-        name: m.name,
-        slug: m.slug ?? "",
-        epithet: m.epithet,
-        typeId: m.type?.id ?? null,
-        rank: m.rank,
-        specialBonus: m.specialBonus,
-        lore: m.lore,
-        imageUrl: m.imageUrl,
-        iconUrl: m.iconUrl,
-        cardSkillIconUrl: m.cardSkillIconUrl,
-        ssViewerUrl: m.ssViewerUrl,
-        traitNames: m.traits.map((t) => t.trait.name),
-        pilotId: m.pilot?.id ?? null,
-        weaponId: m.weapon?.id ?? null,
-        accessoryId: m.accessory?.id ?? null,
-      });
-      // pad the stored list back out to the 7 visible slots
-      setRankUp([...m.rankUpPreview, "", "", "", "", "", "", ""].slice(0, 7));
-      // Stars are stored sparsely ({star, perk} rows) — spread them back
-      // into the 5 positional slots so ★3 lands in slot 3.
-      setSkins(
-        m.skins.map((s) => {
-          const bonuses = ["", "", "", "", ""];
-          for (const st of s.stars) {
-            if (st.star >= 1 && st.star <= 5) bonuses[st.star - 1] = st.perk;
-          }
-          return { name: s.name, bonuses, imageUrl: s.imageUrl };
-        })
-      );
-      setSkillDrafts(draftsFromNodes(m.skillNodes));
-      // Linked skills come back as gated nodes on the mech (linkedWeaponId set).
-      setLinkedSkills(
-        m.skillNodes
-          .filter((n) => n.linkedWeaponId)
-          .map((n) => ({
-            name: n.name ?? "",
-            description: n.description ?? "",
-            partnerId: n.linkedWeaponId!,
-          }))
-      );
+      const record = mechState(existing.data);
+      setForm(record.form);
+      setRankUp(record.rankUp);
+      setSkins(record.skins);
+      setSkillDrafts(record.skillDrafts);
+      setLinkedSkills(record.linkedSkills);
     }
   }, [isEdit, existing.data]);
 
@@ -174,6 +146,7 @@ export function MechFormPage() {
     if (plan.skins) setSkins(plan.skins);
     if (plan.skillDrafts) setSkillDrafts(plan.skillDrafts);
     if (plan.linkedSkills) setLinkedSkills(plan.linkedSkills);
+    if (plan.awakening) setAwakening(plan.awakening);
   }
 
   const skillNameMissing = skillDrafts.some((d) => d.type !== "Core" && d.name.trim() === "");
@@ -181,33 +154,28 @@ export function MechFormPage() {
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    // A non-S mech can't keep a pilot — clear the link if rank was switched.
-    const payload = {
-      ...form,
-      pilotId: form.rank === "S" ? form.pilotId : null,
-      ssViewerUrl: form.rank === "S" ? form.ssViewerUrl : null,
-      rankUpPreview: rankUp,
-      // Bonuses go positionally (blanks included) — the server keeps ★
-      // numbers by index and skips the blank slots.
-      skins: skins.map((s) => ({ name: s.name.trim(), bonuses: s.bonuses, imageUrl: s.imageUrl })),
-      skills: serializeDrafts(skillDrafts),
-      // Drop incomplete rows (no name or no partner); "" description → null.
-      linkedSkills: linkedSkills
-        .filter((l) => l.name.trim() !== "" && l.partnerId !== "")
-        .map((l) => ({
-          name: l.name.trim(),
-          description: l.description.trim() || null,
-          partnerId: l.partnerId,
-        })),
-    };
+    const payload = mechPayload({ form, rankUp, skins, skillDrafts, linkedSkills });
     mutation.mutate(payload, {
-      onSuccess: (m) => {
+      onSuccess: async (m) => {
+        let failed = "";
+        if (awakening && payload.rank === "S") {
+          try {
+            await saveAwakening(m.id, awakening);
+            setAwakening(undefined);
+          } catch (err) {
+            failed = `The mech was saved, but its awakening was not: ${(err as Error).message} Save again to retry.`;
+          }
+        }
+        setAwakeningError(failed);
         if (isEdit) {
           setSaved(true);
         } else {
           // Stay in the editor — but the mech exists now, so switch to the
           // edit route (saving again must PUT, not POST a duplicate).
-          navigate(`/admin/mechs/${m.id}/edit`, { replace: true, state: { justSaved: true } });
+          navigate(`/admin/mechs/${m.id}/edit`, {
+            replace: true,
+            state: { justSaved: true, ...(failed && { awakening, awakeningError: failed }) },
+          });
         }
       },
     });
@@ -252,6 +220,7 @@ export function MechFormPage() {
                 pilots: pilots.data ?? [],
                 weapons: weapons.data ?? [],
                 accessories: accessories.data ?? [],
+                rank: form.rank,
                 drafts: skillDrafts,
                 skins,
               },
@@ -659,6 +628,19 @@ export function MechFormPage() {
             + Add linked skill
           </button>
         </fieldset>
+
+        {awakening && (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-edge p-3 text-sm">
+            <span>
+              Awakening from the JSON ({awakening.length} level{awakening.length === 1 ? "" : "s"}) will be saved with the
+              mech.
+            </span>
+            <button type="button" onClick={() => setAwakening(undefined)} className="min-h-11 rounded-lg border border-edge px-3">
+              Discard
+            </button>
+          </div>
+        )}
+        {awakeningError && <p role="alert" className="text-sm text-fire">{awakeningError}</p>}
 
         {mutation.isError && <p className="text-sm text-fire">{(mutation.error as Error).message}</p>}
 

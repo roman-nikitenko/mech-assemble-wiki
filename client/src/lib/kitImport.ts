@@ -228,5 +228,10 @@ export const tierSkillsOf = (skills: ImportSkill[]) =>
 export const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
 /** The dialog's one-line description of a mech or weapon file. */
-export const kitSummary = (f: { skills?: unknown[]; skins?: unknown[]; linkedSkills?: unknown[] }) =>
-  [count(f.skills?.length ?? 0, "skill"), count(f.skins?.length ?? 0, "skin"), count(f.linkedSkills?.length ?? 0, "linked skill")].join(", ");
+export const kitSummary = (f: { skills?: unknown[]; skins?: unknown[]; linkedSkills?: unknown[]; awakening?: unknown[] }) =>
+  [
+    count(f.skills?.length ?? 0, "skill"),
+    count(f.skins?.length ?? 0, "skin"),
+    count(f.linkedSkills?.length ?? 0, "linked skill"),
+    ...(f.awakening ? [count(f.awakening.length, "awakening level")] : []),
+  ].join(", ");

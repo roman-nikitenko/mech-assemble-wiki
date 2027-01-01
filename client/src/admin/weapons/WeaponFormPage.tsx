@@ -25,7 +25,8 @@ import { kitSummary } from "../../lib/kitImport";
 import { ImportKitDialog } from "../ImportKitDialog";
 import { ImageUploadField } from "../ImageUploadField";
 import { SkillTreeEditor } from "../skilltree/SkillTreeEditor";
-import { draftsFromNodes, serializeDrafts, type SkillDraft } from "../skilltree/skillTreeDrafts";
+import type { SkillDraft } from "../skilltree/skillTreeDrafts";
+import { weaponPayload, weaponState } from "../formRecords";
 
 const TIERS: MechRank[] = ["Standard", "S"];
 
@@ -68,38 +69,12 @@ export function WeaponFormPage() {
     if (isEdit && weapons.data) {
       const weapon = weapons.data.find((w) => w.id === id);
       if (weapon) {
-        setForm({
-          name: weapon.name,
-          slug: weapon.slug ?? "",
-          description: weapon.description,
-          linkedEffect: weapon.linkedEffect,
-          tier: weapon.tier,
-          typeId: weapon.type?.id ?? null,
-          mechId: weapon.mech?.id ?? null,
-          pilotId: weapon.pilot?.id ?? null,
-          imageUrl: weapon.imageUrl,
-          iconUrl: weapon.iconUrl,
-        });
-        // pad stored lists back out to their fixed visible slot counts
-        setRankUp([...weapon.rankUpPreview, "", "", "", "", "", "", ""].slice(0, 7));
-        setSkins(
-          weapon.weaponSkins.map((s) => ({
-            name: s.name,
-            bonuses: [...s.bonuses, "", "", "", "", ""].slice(0, 5),
-            imageUrl: s.imageUrl,
-          }))
-        );
-        setSkillDrafts(draftsFromNodes(weapon.skillNodes));
-        // Linked skills come back as gated nodes on the weapon (linkedMechId).
-        setLinkedSkills(
-          weapon.skillNodes
-            .filter((n) => n.linkedMechId)
-            .map((n) => ({
-              name: n.name ?? "",
-              description: n.description ?? "",
-              partnerId: n.linkedMechId!,
-            }))
-        );
+        const record = weaponState(weapon);
+        setForm(record.form);
+        setRankUp(record.rankUp);
+        setSkins(record.skins);
+        setSkillDrafts(record.skillDrafts);
+        setLinkedSkills(record.linkedSkills);
       }
     }
   }, [isEdit, id, weapons.data]);
@@ -138,23 +113,7 @@ export function WeaponFormPage() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     mutation.mutate(
-      {
-        ...form,
-        rankUpPreview: rankUp.filter((r) => r.trim() !== ""),
-        skins: skins.map((s) => ({
-          name: s.name.trim(),
-          bonuses: s.bonuses.filter((b) => b.trim() !== ""),
-          imageUrl: s.imageUrl,
-        })),
-        skills: serializeDrafts(skillDrafts),
-        linkedSkills: linkedSkills
-          .filter((l) => l.name.trim() !== "" && l.partnerId !== "")
-          .map((l) => ({
-            name: l.name.trim(),
-            description: l.description.trim() || null,
-            partnerId: l.partnerId,
-          })),
-      },
+      weaponPayload({ form, rankUp, skins, skillDrafts, linkedSkills }),
       { onSuccess: () => navigate("/admin/weapons") }
     );
   }

@@ -187,3 +187,33 @@ describe("planMechImport", () => {
     expect(plan.skins!.map((s) => s.imageUrl)).toEqual(["/uploads/oni.webp", null]);
   });
 });
+
+describe("awakening in a mech file", () => {
+  const levels = [{ n: 1, live: true, big: { attr: ["HP +5%"], skill: "Blessing" }, nodes: [{ icon: "UI_Attr_hp", mech: "HP +15%" }] }];
+
+  it("reads the same levels the awakening page imports", () => {
+    const plan = planMechImport(ok({ rank: "S", awakening: levels }), ctx);
+    expect(plan.awakening).toHaveLength(1);
+    expect(plan.awakening![0]).toMatchObject({ level: 1, isLive: true, coreAttr: ["HP +5%"], coreSkill: "Blessing" });
+    expect(plan.awakening![0].nodes[0]).toMatchObject({ position: 1, mechStat: "HP +15%" });
+  });
+
+  it("also takes the exporter's whole {lv} object", () => {
+    expect(ok({ awakening: { name: "x", lv: levels } }).awakening).toHaveLength(1);
+  });
+
+  it.each([
+    ["level 7", [{ n: 7, nodes: [] }]],
+    ["six nodes", [{ n: 1, nodes: Array(6).fill({}) }]],
+    ["a level twice", [{ n: 1 }, { n: 1 }]],
+    ["a node that is not an object", [{ n: 1, nodes: [null] }]],
+  ])("rejects %s", (_label, awakening) => {
+    expect(fail(file({ awakening }))).not.toBe("");
+  });
+
+  it("is left out, with a warning, for a Standard mech", () => {
+    const plan = planMechImport(ok({ awakening: levels }), { ...ctx, rank: "Standard" });
+    expect(plan.awakening).toBeUndefined();
+    expect(plan.warnings.join(" ")).toContain("S mechs");
+  });
+});

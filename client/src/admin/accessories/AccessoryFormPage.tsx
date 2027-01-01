@@ -18,6 +18,7 @@ import {
 } from "../../lib/accessoryImport";
 import { ImageUploadField } from "../ImageUploadField";
 import { ImportKitDialog } from "../ImportKitDialog";
+import { accessoryPayload, accessoryState } from "../formRecords";
 
 const TIERS: MechRank[] = ["Standard", "S"];
 
@@ -50,18 +51,9 @@ export function AccessoryFormPage() {
     if (isEdit && accessories.data) {
       const accessory = accessories.data.find((a) => a.id === id);
       if (accessory) {
-        setForm({
-          name: accessory.name,
-          tier: accessory.tier,
-          mechId: accessory.mech?.id ?? null,
-          exclusiveEffect: accessory.exclusiveEffect,
-          imageUrl: accessory.imageUrl,
-          iconUrl: accessory.iconUrl,
-        });
-        setAttrs([
-          accessory.attributes[0] ?? { name: "", value: "" },
-          accessory.attributes[1] ?? { name: "", value: "" },
-        ]);
+        const record = accessoryState(accessory);
+        setForm(record.form);
+        setAttrs(record.attrs);
       }
     }
   }, [isEdit, id, accessories.data]);
@@ -86,11 +78,7 @@ export function AccessoryFormPage() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     mutation.mutate(
-      {
-        ...form,
-        // only the visible rows travel; the API drops blank-name rows
-        attributes: attrs.slice(0, visibleRows),
-      },
+      accessoryPayload({ form, attrs }),
       { onSuccess: () => navigate("/admin/accessories") }
     );
   }

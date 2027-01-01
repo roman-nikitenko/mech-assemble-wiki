@@ -7,6 +7,7 @@
 
 import type { MechInput, MechRank } from "../api/types";
 import type { SkillDraft } from "../admin/skilltree/skillTreeDrafts";
+import { importCodexMech, type ImportedLevel } from "../admin/awakening/awakeningImport";
 import {
   RANK_UP_SLOTS, check, findByName, imageKeys, imageUrl, isRecord, lines, list, pad, parseLinks,
   parseSkills, parseSkins, planLinks, planSkins, runParser, text, tierSkillsOf, toDrafts,
@@ -29,7 +30,27 @@ export type ParsedMechFile = { name: string } & Partial<Record<TextField, string
   skins?: ImportSkin[];
   skills?: ImportSkill[];
   linkedSkills?: ImportLink[];
+  awakening?: ImportedLevel[];
 };
+
+/** Awakening levels in the same shape the awakening page imports: the exporter's
+    {"lv": [...]} object, or just the list. Checked here, then mapped by the
+    page's own importer so the two can't read a file differently. */
+function parseAwakening(raw: unknown): ImportedLevel[] | undefined {
+  const levels = list(isRecord(raw) ? raw.lv : raw, "awakening");
+  if (!levels?.length) return undefined;
+  const seen = new Set<unknown>();
+  for (const level of levels) {
+    check(isRecord(level), "Every awakening level must be an object.");
+    check(!seen.has(level.n), `Awakening level ${String(level.n)} appears twice.`);
+    seen.add(level.n);
+    const nodes = list(level.nodes, "awakening nodes") ?? [];
+    check(nodes.length <= 5 && nodes.every(isRecord), "An awakening level has at most 5 nodes, each an object.");
+  }
+  const mapped = importCodexMech({ lv: levels });
+  check(mapped.ok, mapped.ok ? "" : mapped.message);
+  return mapped.levels;
+}
 
 function parse(json: unknown): ParsedMechFile {
   check(isRecord(json), "The file must be a JSON object.");
@@ -54,6 +75,7 @@ function parse(json: unknown): ParsedMechFile {
   value.skins = parseSkins(json.skins);
   value.skills = parseSkills(json.skills);
   value.linkedSkills = parseLinks(json.linkedSkills, "weapon");
+  value.awakening = parseAwakening(json.awakening);
   return value;
 }
 
@@ -71,6 +93,8 @@ export interface ImportContext {
   pilots: Named[];
   weapons: Named[];
   accessories: Named[];
+  /** The rank the form has now — awakening exists only for S. */
+  rank?: MechRank;
   /** What the form holds now, so unchanged things keep their id / art. */
   drafts: SkillDraft[];
   skins: SkinDraft[];
@@ -82,6 +106,8 @@ export interface MechImportPlan {
   skins?: SkinDraft[];
   skillDrafts?: SkillDraft[];
   linkedSkills?: LinkRow[];
+  /** Saved separately from the mech, through the awakening endpoint. */
+  awakening?: ImportedLevel[];
   /** "Turquoise: Focused Shot" — shown so the admin can check them. */
   tierSkills: string[];
   warnings: string[];
@@ -133,6 +159,10 @@ export function planMechImport(
     plan.tierSkills = tierSkillsOf(file.skills);
   }
   if (file.linkedSkills) plan.linkedSkills = planLinks(file.linkedSkills, ctx.weapons, "weapon", warnings);
+  if (file.awakening) {
+    if ((patch.rank ?? ctx.rank ?? "Standard") === "S") plan.awakening = file.awakening;
+    else warnings.push("Awakening is only for S mechs — it was left out.");
+  }
   return plan;
 }
 
@@ -154,5 +184,13 @@ export const EXAMPLE_MECH_JSON = `{
   ],
   "linkedSkills": [
     { "name": "Link - Spikes", "description": "Shuriken can spawn Spikes on hit", "weapon": "Ghost Shadow Dart" }
+  ],
+  "awakening": [
+    {
+      "n": 1,
+      "live": true,
+      "big": { "attr": ["HP +5%"], "skill": "Shadow Blessing" },
+      "nodes": [{ "icon": "UI_Attr_hp", "mech": "HP +15%" }]
+    }
   ]
 }`;

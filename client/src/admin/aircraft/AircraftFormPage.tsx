@@ -11,6 +11,7 @@ import {
 } from "../../lib/aircraftImport";
 import { ImageUploadField } from "../ImageUploadField";
 import { ImportKitDialog } from "../ImportKitDialog";
+import { aircraftPayload, aircraftState } from "../formRecords";
 import { QualityIcon } from "../../components/QualityIcon";
 import { AIRCRAFT_RANK_TIERS } from "../../components/RankUpPreview";
 import { STierIcon } from "../../components/STierIcon";
@@ -66,18 +67,9 @@ export function AircraftFormPage() {
       const found = aircraft.data.find((a) => a.id === id);
       if (found) {
         hydratedId.current = found.id;
-        setForm({
-          name: found.name,
-          description: found.description,
-          imageUrl: found.imageUrl,
-          tier: found.tier,
-          hp: found.hp,
-          atk: found.atk,
-          def: found.def,
-          specialBonus: found.specialBonus,
-          rankUpPreview: found.rankUpPreview,
-        });
-        setRankUp([...found.rankUpPreview, "", "", "", "", ""].slice(0, 5));
+        const record = aircraftState(found);
+        setForm(record.form);
+        setRankUp(record.rankUp);
       }
     }
   }, [isEdit, id, aircraft.data]);
@@ -97,7 +89,7 @@ export function AircraftFormPage() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     mutation.mutate(
-      { ...form, rankUpPreview: rankUp },
+      aircraftPayload({ form, rankUp }),
       { onSuccess: () => navigate("/admin/aircraft") }
     );
   }

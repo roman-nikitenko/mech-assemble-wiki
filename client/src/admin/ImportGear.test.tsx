@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DroneFormPage } from "./drones/DroneFormPage";
 import { AircraftFormPage } from "./aircraft/AircraftFormPage";
 import { AccessoryFormPage } from "./accessories/AccessoryFormPage";
 import { PilotFormPage } from "./pilots/PilotFormPage";
@@ -46,6 +47,16 @@ describe("Pilot and accessory JSON import", () => {
     expect(screen.getByLabelText("Name *")).toHaveValue("Aegis Beetle");
     expect(screen.getByLabelText("HP")).toHaveValue("54.00k");
     expect(screen.getByLabelText("Rank 1 preview")).toHaveValue("Shield");
+    expect(screen.getByRole("button", { name: "Tier S" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("fills the drone form", async () => {
+    await importInto(<DroneFormPage />, "Drone JSON file", {
+      format: "mech-assemble-drone", name: "Rocket Drone", tier: "S", atk: "2100", levelUpBonuses: ["Fire rockets"],
+    });
+    expect(screen.getByLabelText("Name *")).toHaveValue("Rocket Drone");
+    expect(screen.getByLabelText("ATK")).toHaveValue("2100");
+    expect(screen.getByLabelText("Level 1 bonus")).toHaveValue("Fire rockets");
     expect(screen.getByRole("button", { name: "Tier S" })).toHaveAttribute("aria-pressed", "true");
   });
 
