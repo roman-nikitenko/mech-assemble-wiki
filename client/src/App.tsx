@@ -65,6 +65,7 @@ const ArsenalSetFormPage = lazyNamed(() => import("./admin/finalRaid/ArsenalSetF
 const ArsenalPieceFormPage = lazyNamed(() => import("./admin/finalRaid/ArsenalPieceFormPage"), "ArsenalPieceFormPage");
 const HiddenAchievementFormPage = lazyNamed(() => import("./admin/finalRaid/HiddenAchievementFormPage"), "HiddenAchievementFormPage");
 const AdminAircraftPage = lazyNamed(() => import("./admin/aircraft/AdminAircraftPage"), "AdminAircraftPage");
+const JsonImportPage = lazyNamed(() => import("./admin/jsonImport/JsonImportPage"), "JsonImportPage");
 const AircraftFormPage = lazyNamed(() => import("./admin/aircraft/AircraftFormPage"), "AircraftFormPage");
 const AdminChipsPage = lazyNamed(() => import("./admin/chips/AdminChipsPage"), "AdminChipsPage");
 const ChipFormPage = lazyNamed(() => import("./admin/chips/ChipFormPage"), "ChipFormPage");
@@ -142,6 +143,7 @@ export default function App() {
         <Route path="drones/new" element={<DroneFormPage />} />
         <Route path="drones/:id/edit" element={<DroneFormPage />} />
         <Route path="aircraft" element={<AdminAircraftPage />} />
+        <Route path="json-import" element={<JsonImportPage />} />
         <Route path="aircraft/new" element={<AircraftFormPage />} />
         <Route path="aircraft/:id/edit" element={<AircraftFormPage />} />
         <Route path="chips" element={<AdminChipsPage />} />

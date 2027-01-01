@@ -136,12 +136,18 @@ export function serializeDrafts(drafts: SkillDraft[]) {
 
 // Edit prefill: group the API's flat nodes by parent, sort siblings, walk
 // depth-first. Node ids double as draft keys.
-export function draftsFromNodes(nodes: SkillNodeRow[]): SkillDraft[] {
+export function draftsFromNodes(allNodes: SkillNodeRow[]): SkillDraft[] {
+  // Linked skills are edited in their own list. Loading them here as well made
+  // every save write a second, ordinary copy.
+  const nodes = allNodes.filter((n) => !n.linkedWeaponId && !n.linkedMechId);
+  const ids = new Set(nodes.map((n) => n.id));
   const byParent = new Map<string | null, SkillNodeRow[]>();
   for (const node of nodes) {
-    const list = byParent.get(node.parentId) ?? [];
+    // A skill someone had nested under a linked one becomes a root, not lost.
+    const parentId = node.parentId && ids.has(node.parentId) ? node.parentId : null;
+    const list = byParent.get(parentId) ?? [];
     list.push(node);
-    byParent.set(node.parentId, list);
+    byParent.set(parentId, list);
   }
   for (const list of byParent.values()) list.sort((a, b) => a.sortOrder - b.sortOrder);
   const out: SkillDraft[] = [];
