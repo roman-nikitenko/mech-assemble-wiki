@@ -112,3 +112,22 @@ describe("repeatable serialization", () => {
     expect(serializeDrafts(drafts)[0].initialAtTier).toBe("Gold");
   });
 });
+
+describe("linked skills", () => {
+  const node = (id: string, parentId: string | null, linkedWeaponId: string | null = null, linkedMechId: string | null = null) => ({
+    id, parentId, name: id, description: null, appearanceLevel: 1, type: "Normal" as const, sortOrder: 0,
+    repeatable: false, linkedWeaponId, linkedMechId, initialAtTier: null,
+  });
+
+  // They have their own list in the form. In the tree too, every save wrote
+  // them twice: once as linked and once more as an ordinary skill.
+  it("are left out of the tree, for mechs and weapons", () => {
+    const drafts = draftsFromNodes([node("own", null), node("byWeapon", null, "w1"), node("byMech", null, null, "m1")]);
+    expect(drafts.map((d) => d.key)).toEqual(["own"]);
+  });
+
+  it("do not take an ordinary skill nested under them along", () => {
+    const drafts = draftsFromNodes([node("link", null, "w1"), node("child", "link")]);
+    expect(drafts.map((d) => [d.key, d.parentKey])).toEqual([["child", null]]);
+  });
+});

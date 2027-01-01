@@ -14,10 +14,12 @@ import { QUALITY_TIERS } from "../../api/types";
 import { Dropdown } from "../../components/Dropdown";
 import { QualityIcon } from "../../components/QualityIcon";
 import { STierIcon } from "../../components/STierIcon";
+import type { MechImportPlan } from "../../lib/mechImport";
 import { slugify } from "../../lib/slug";
 import { ImageUploadField } from "../ImageUploadField";
 import { SsViewerUploadField } from "../SsViewerUploadField";
 import { SavedToast } from "../SavedToast";
+import { ImportMechDialog } from "./ImportMechDialog";
 import { SkillTreeEditor } from "../skilltree/SkillTreeEditor";
 import { draftsFromNodes, serializeDrafts, type SkillDraft } from "../skilltree/skillTreeDrafts";
 
@@ -72,6 +74,8 @@ export function MechFormPage() {
   const [saved, setSaved] = useState<boolean>(
     (location.state as { justSaved?: boolean } | null)?.justSaved ?? false
   );
+
+  const [importing, setImporting] = useState(false);
 
   // Prefill once the existing mech arrives (edit mode only).
   useEffect(() => {
@@ -156,6 +160,15 @@ export function MechFormPage() {
     setSkins((list) => list.map((s, i) => (i === index ? { ...s, ...patch } : s)));
   }
 
+  // "Import JSON" only fills the form state; saving stays a separate press.
+  function applyImport(plan: MechImportPlan) {
+    setForm((f) => ({ ...f, ...plan.patch }));
+    if (plan.rankUp) setRankUp(plan.rankUp);
+    if (plan.skins) setSkins(plan.skins);
+    if (plan.skillDrafts) setSkillDrafts(plan.skillDrafts);
+    if (plan.linkedSkills) setLinkedSkills(plan.linkedSkills);
+  }
+
   const skillNameMissing = skillDrafts.some((d) => d.type !== "Core" && d.name.trim() === "");
   const skinNameMissing = skins.some((s) => s.name.trim() === "");
 
@@ -203,9 +216,34 @@ export function MechFormPage() {
       <Link to="/admin/mechs" className="text-sm text-ink-dim hover:text-accent">
         ← All mechs
       </Link>
-      <h1 className="mt-2 text-2xl font-black tracking-tight">
-        {isEdit ? `Edit ${existing.data?.name ?? ""}` : "New mech"}
-      </h1>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-black tracking-tight">
+          {isEdit ? `Edit ${existing.data?.name ?? ""}` : "New mech"}
+        </h1>
+        <button
+          type="button"
+          onClick={() => setImporting(true)}
+          className="min-h-11 rounded-lg border border-edge px-4 text-sm hover:border-accent/60"
+        >
+          Import JSON
+        </button>
+      </div>
+
+      {importing && (
+        <ImportMechDialog
+          context={{
+            types: types.data ?? [],
+            pilots: pilots.data ?? [],
+            weapons: weapons.data ?? [],
+            accessories: accessories.data ?? [],
+            drafts: skillDrafts,
+            skins,
+          }}
+          ready={[types, pilots, weapons, accessories].every((q) => q.isSuccess)}
+          onFill={applyImport}
+          onClose={() => setImporting(false)}
+        />
+      )}
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         <div>
