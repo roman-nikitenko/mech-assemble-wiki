@@ -33,6 +33,7 @@ import { authRouter } from "./routes/auth";
 import { sitemapRouter } from "./routes/sitemap";
 import { pageMetaRouter } from "./routes/pageMeta";
 import { feedbackRouter } from "./routes/feedback";
+import { latestRouter } from "./routes/latest";
 import { awakeningRouter } from "./routes/awakening";
 
 export const app = express();
@@ -52,6 +53,7 @@ app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
 app.use("/api/auth", authRouter);
+app.use("/api/latest", latestRouter);
 app.use("/api/mechs", mechsRouter);
 app.use("/api/traits", traitsRouter);
 app.use("/api/pilots", pilotsRouter);
