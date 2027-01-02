@@ -15,7 +15,6 @@ const pilots: Pilot[] = [
     relationshipBonus: null,
     bonusPerLevel: ["HP +2%"],
     iconUrl: null,
-    backgroundUrl: null,
     mech: { id: "m1", name: "Shadow Warrior", rank: "S", imageUrl: null },
     weapon: null,
   },

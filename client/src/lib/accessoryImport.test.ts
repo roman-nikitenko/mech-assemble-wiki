@@ -39,6 +39,13 @@ describe("accessory import", () => {
     expect(p.warnings.join(" ")).toContain("one attribute");
   });
 
+  it("takes the one picture and ignores an old icon", () => {
+    const parsed = parseAccessoryFile(file({ image: "a.png", icon: "b.png" }));
+    if (!parsed.ok) throw new Error(parsed.message);
+    expect(parsed.value).not.toHaveProperty("icon");
+    expect(EXAMPLE_ACCESSORY_JSON).not.toContain('"icon"');
+  });
+
   it("keeps the effect but warns when no mech can be linked yet", () => {
     const p = plan({ tier: "S", mech: "Nobody", exclusiveEffect: "e" });
     expect(p.patch.exclusiveEffect).toBe("e");

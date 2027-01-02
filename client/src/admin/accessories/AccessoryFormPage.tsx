@@ -235,18 +235,11 @@ export function AccessoryFormPage() {
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-1">
-          <ImageUploadField
-            label="Image"
-            value={form.imageUrl ?? null}
-            onChange={(url) => set("imageUrl", url)}
-          />
-          <ImageUploadField
-            label="Icon"
-            value={form.iconUrl ?? null}
-            onChange={(url) => set("iconUrl", url)}
-          />
-        </div>
+        <ImageUploadField
+          label="Image"
+          value={form.imageUrl ?? null}
+          onChange={(url) => set("imageUrl", url)}
+        />
 
         {mutation.isError && (
           <p className="text-sm text-fire">{(mutation.error as Error).message}</p>

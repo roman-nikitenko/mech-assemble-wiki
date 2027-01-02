@@ -13,9 +13,8 @@ export interface AccessoryInput {
   mechId: string | null;
   attributes: AccessoryAttribute[];
   exclusiveEffect: string | null;
-  // Two art slots, like weapons: image = big art, icon = small badge.
+  // The one picture. The icon_url column is dormant (old files stay in it).
   imageUrl: string | null;
-  iconUrl: string | null;
 }
 
 type ParseResult = { ok: true; value: AccessoryInput } | { ok: false; message: string };
@@ -89,8 +88,6 @@ export function parseAccessoryInput(body: unknown): ParseResult {
   }
   const imageUrl = optionalString(b.imageUrl);
   if (imageUrl === undefined) return { ok: false, message: "imageUrl must be a string." };
-  const iconUrl = optionalString(b.iconUrl);
-  if (iconUrl === undefined) return { ok: false, message: "iconUrl must be a string." };
 
   return {
     ok: true,
@@ -104,7 +101,6 @@ export function parseAccessoryInput(body: unknown): ParseResult {
       // the form.
       exclusiveEffect: mechId === null ? null : exclusiveEffectRaw,
       imageUrl,
-      iconUrl,
     },
   };
 }

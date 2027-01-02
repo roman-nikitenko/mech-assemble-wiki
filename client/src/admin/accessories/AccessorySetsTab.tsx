@@ -286,7 +286,6 @@ export function AccessorySetsTab() {
     id: a.id,
     name: a.name,
     tier: a.tier,
-    iconUrl: a.iconUrl,
     imageUrl: a.imageUrl,
     // Carried so the shape matches what the sets API returns; the admin
     // editor itself never renders attributes.

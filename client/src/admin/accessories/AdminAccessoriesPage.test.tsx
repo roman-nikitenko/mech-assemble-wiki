@@ -15,7 +15,6 @@ const accessories: AccessorySummary[] = [
     attributes: [{ name: "HP", value: "42k" }],
     exclusiveEffect: "Crit hits restore 1% HP",
     imageUrl: null,
-    iconUrl: null,
     mech: { id: "m1", slug: "shadow-warrior", name: "Shadow Warrior", imageUrl: null },
   },
   {
@@ -26,7 +25,6 @@ const accessories: AccessorySummary[] = [
     attributes: [{ name: "DEF", value: "200" }],
     exclusiveEffect: null,
     imageUrl: null,
-    iconUrl: null,
     mech: null,
   },
 ];

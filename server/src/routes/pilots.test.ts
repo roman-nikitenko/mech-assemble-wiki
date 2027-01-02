@@ -49,6 +49,9 @@ describe("POST /api/pilots", () => {
     });
     expect(res.status).toBe(201);
     expect(res.body.bonusPerLevel).toHaveLength(4);
+    expect(res.body.iconUrl).toBe("/uploads/fake-icon.png");
+    // dropped field: accepted from an old client, never stored
+    expect(res.body.backgroundUrl).toBeNull();
     expect(res.body.mech.name).toBe("[test:pilots] Full Kit Mech");
   });
 

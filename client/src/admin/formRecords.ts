@@ -137,7 +137,6 @@ export function pilotState(p: Pilot): PilotState {
       unlockBoost: p.unlockBoost,
       relationshipBonus: p.relationshipBonus,
       iconUrl: p.iconUrl,
-      backgroundUrl: p.backgroundUrl,
       mechId: p.mech?.id ?? null,
       weaponId: p.weapon?.id ?? null,
     },
@@ -163,7 +162,6 @@ export function accessoryState(a: AccessorySummary): AccessoryState {
       mechId: a.mech?.id ?? null,
       exclusiveEffect: a.exclusiveEffect,
       imageUrl: a.imageUrl,
-      iconUrl: a.iconUrl,
     },
     attrs: [a.attributes[0] ?? { name: "", value: "" }, a.attributes[1] ?? { name: "", value: "" }],
   };

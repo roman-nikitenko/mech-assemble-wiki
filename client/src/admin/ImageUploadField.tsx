@@ -23,7 +23,7 @@ export function ImageUploadField({ label = "Image", value, onChange }: ImageUplo
         // Hovering the preview shows the file's name at its bottom-left corner,
         // like the link preview a browser shows before you click. No max-width:
         // a file name is longer than the 128px preview, so it extends past it.
-        <div className="group relative mb-2 inline-block">
+        <div className="group relative mb-2 w-fit">
           <img
             src={imageSrc(value)}
             alt={`${label} preview`}
@@ -34,22 +34,24 @@ export function ImageUploadField({ label = "Image", value, onChange }: ImageUplo
           </span>
         </div>
       )}
-      <button
-        type="button"
-        onClick={() => setPicking(true)}
-        className="min-h-11 rounded-lg bg-surface-2 px-4 text-sm font-semibold text-ink hover:brightness-125"
-      >
-        {value ? "Change image" : "Choose image"}
-      </button>
-      {value && (
+      <div className="flex items-center gap-3">
         <button
           type="button"
-          onClick={() => onChange(null)}
-          className="ml-3 text-xs text-ink-dim underline hover:text-fire"
+          onClick={() => setPicking(true)}
+          className="min-h-11 rounded-lg bg-surface-2 px-4 text-sm font-semibold text-ink hover:brightness-125"
         >
-          Remove image
+          {value ? "Change image" : "Choose image"}
         </button>
-      )}
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange(null)}
+            className="text-xs text-ink-dim underline hover:text-fire"
+          >
+            Remove image
+          </button>
+        )}
+      </div>
       {/* Portal into <body>, NOT rendered in place: this field lives inside the
           admin <form>, and anything in the DOM subtree of a <form> can submit it
           (Enter in the search box, a tab button with no type). Outside the

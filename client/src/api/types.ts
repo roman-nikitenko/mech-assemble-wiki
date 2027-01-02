@@ -384,7 +384,6 @@ export interface MechDetail extends MechSummary {
     attributes: AccessoryAttribute[];
     exclusiveEffect: string | null;
     imageUrl: string | null;
-    iconUrl: string | null;
   } | null;
   pilot: {
     id: string;
@@ -454,7 +453,6 @@ export interface Pilot {
   relationshipBonus: string | null;
   bonusPerLevel: string[];
   iconUrl: string | null;
-  backgroundUrl: string | null;
   mech: { id: string; name: string; rank: MechRank; imageUrl: string | null } | null;
   weapon: { id: string; name: string; imageUrl: string | null } | null;
 }
@@ -466,7 +464,6 @@ export interface PilotInput {
   relationshipBonus?: string | null;
   bonusPerLevel?: string[];
   iconUrl?: string | null;
-  backgroundUrl?: string | null;
   mechId?: string | null;
   weaponId?: string | null;
 }
@@ -487,7 +484,6 @@ export interface AccessorySummary {
   attributes: AccessoryAttribute[];
   exclusiveEffect: string | null;
   imageUrl: string | null;
-  iconUrl: string | null;
   mech: { id: string; slug: string | null; name: string; imageUrl: string | null } | null;
 }
 
@@ -498,7 +494,6 @@ export interface AccessorySetPiece {
   id: string;
   name: string;
   tier: MechRank;
-  iconUrl: string | null;
   imageUrl: string | null;
   /** Stat rows shown in the public tile's popover, e.g. [{DEF, 15%}, {DEF, 450}]. */
   attributes: AccessoryAttribute[];
@@ -714,7 +709,6 @@ export interface AccessoryInput {
   attributes?: AccessoryAttribute[];
   exclusiveEffect?: string | null;
   imageUrl?: string | null;
-  iconUrl?: string | null;
 }
 
 /** One metric card's numbers: running total + activity in the last 30 days. */
