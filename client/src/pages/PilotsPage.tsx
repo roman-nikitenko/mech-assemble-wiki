@@ -96,9 +96,9 @@ export function PilotsPage() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
           {visible.map((p) => {
             const linked = p.mech
-              ? { to: `/mechs/${p.mech.id}`, name: p.mech.name, iconUrl: p.mech.iconUrl }
+              ? { to: `/mechs/${p.mech.id}`, name: p.mech.name, iconUrl: p.mech.imageUrl }
               : p.weapon
-                ? { to: `/weapons/${p.weapon.id}`, name: p.weapon.name, iconUrl: p.weapon.iconUrl }
+                ? { to: `/weapons/${p.weapon.id}`, name: p.weapon.name, iconUrl: p.weapon.imageUrl }
                 : null;
 
             return (

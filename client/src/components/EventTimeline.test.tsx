@@ -5,7 +5,7 @@ import { EventTimeline } from "./EventTimeline";
 import type { CalendarEvent } from "../api/types";
 
 const ev = (name: string, startDate: string, endDate: string): CalendarEvent => ({
-  id: name, gameId: null, name, category: "draw", startDate, endDate, minServerDay: null, featuring: null,
+  createdAt: "2026-01-01T00:00:00Z", id: name, gameId: null, name, category: "draw", startDate, endDate, minServerDay: null, featuring: null,
   iconUrl: null, backgroundUrl: null, otherBackgrounds: [], rewards: [],
 });
 const EARLY = ev("Early Draw", "2026-11-01", "2026-11-04");

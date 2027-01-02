@@ -4,6 +4,7 @@ import { imageSrc, useDeleteType, useTypes } from "../../api/client";
 import type { GameType } from "../../api/types";
 import { LoadingSkeleton } from "../../components/LoadingSkeleton";
 import { ErrorPanel } from "../../components/ErrorPanel";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 /** The mech/weapon type catalog — first tab of the Types admin page. */
 export function TypesTab() {
@@ -37,7 +38,7 @@ export function TypesTab() {
               </tr>
             </thead>
             <tbody>
-              {data.map((type) => (
+              {sortNewestFirst(data).map((type) => (
                 <tr key={type.id} className="border-t border-edge">
                   <td className="px-4 py-2">
                     {type.iconUrl ? (

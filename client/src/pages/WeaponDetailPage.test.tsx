@@ -16,9 +16,8 @@ const weapon: WeaponDetail = {
   tier: "S",
   rankUpPreview: ["DMG +30%"],
   imageUrl: null,
-  iconUrl: null,
-  type: { id: "t1", name: "Plasma", iconUrl: null },
-  mech: { id: "m1", slug: "owner-mech", name: "Owner Mech", iconUrl: "/uploads/mech.png", specialBonus: "ATK +10%" },
+  type: { createdAt: "2026-01-01T00:00:00Z", id: "t1", name: "Plasma", iconUrl: null },
+  mech: { id: "m1", slug: "owner-mech", name: "Owner Mech", imageUrl: "/uploads/mech.png", specialBonus: "ATK +10%" },
   pilot: { id: "p1", name: "Kael", iconUrl: null, relationshipBonus: "Crit +5%" },
   weaponSkins: [{ id: "s1", name: "Gold", bonuses: ["ATK +2%"], imageUrl: null }],
   helpers: [

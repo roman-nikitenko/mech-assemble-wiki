@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AdminTypesPage } from "./AdminTypesPage";
 import type { GameType } from "../../api/types";
 
-const types: GameType[] = [{ id: "t1", name: "Thunder", iconUrl: null }];
+const types: GameType[] = [{ createdAt: "2026-01-01T00:00:00Z", id: "t1", name: "Thunder", iconUrl: null }];
 
 function renderPage() {
   vi.spyOn(globalThis, "fetch").mockImplementation(() =>

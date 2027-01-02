@@ -31,7 +31,6 @@ export interface WeaponInput {
   pilotId: string | null | undefined;
   // Two art slots: image = big weapon art, icon = small square badge.
   imageUrl: string | null;
-  iconUrl: string | null;
   skins: WeaponSkinInput[];
   skills: SkillNodeInput[];
   // Standalone bonus skills gated on a partner mech (see linked-skills spec).
@@ -133,8 +132,6 @@ export function parseWeaponInput(body: unknown): ParseResult {
   if (linkedEffect === undefined) return { ok: false, message: "linkedEffect must be a string." };
   const imageUrl = optionalString(b.imageUrl);
   if (imageUrl === undefined) return { ok: false, message: "imageUrl must be a string." };
-  const iconUrl = optionalString(b.iconUrl);
-  if (iconUrl === undefined) return { ok: false, message: "iconUrl must be a string." };
 
   const mechId = (b.mechId as string | null | undefined) ?? null;
 
@@ -153,7 +150,6 @@ export function parseWeaponInput(body: unknown): ParseResult {
       mechId,
       pilotId: b.pilotId as string | null | undefined,
       imageUrl,
-      iconUrl,
       skins,
       skills,
       linkedSkills,

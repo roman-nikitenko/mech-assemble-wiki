@@ -6,8 +6,8 @@ import { AdminModuleQualitiesPage } from "./AdminModuleQualitiesPage";
 import type { ModuleQuality } from "../../api/types";
 
 const qualities: ModuleQuality[] = [
-  { id: "q1", name: "Gold", iconUrl: null, hp: "100", atk: "10", def: "5", effect1Value: "+30%", effectCount: 2, sortOrder: 0 },
-  { id: "q2", name: "Silver", iconUrl: null, hp: "80", atk: "8", def: "4", effect1Value: "+15%", effectCount: 1, sortOrder: 1 },
+  { createdAt: "2026-01-01T00:00:00Z", id: "q1", name: "Gold", iconUrl: null, hp: "100", atk: "10", def: "5", effect1Value: "+30%", effectCount: 2, sortOrder: 0 },
+  { createdAt: "2026-01-01T00:00:00Z", id: "q2", name: "Silver", iconUrl: null, hp: "80", atk: "8", def: "4", effect1Value: "+15%", effectCount: 1, sortOrder: 1 },
 ];
 
 function renderPage() {

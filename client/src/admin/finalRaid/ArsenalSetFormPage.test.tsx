@@ -8,7 +8,7 @@ import { useArsenalSets } from "../../api/client";
 import type { ArsenalSet } from "../../api/types";
 
 const existing: ArsenalSet = {
-  id: "s1",
+  createdAt: "2026-01-01T00:00:00Z", id: "s1",
   name: "Swift Set",
   iconUrl: null,
   twoPieceBonus: "Fire Rate +100%",

@@ -16,7 +16,7 @@ const accessories: AccessorySummary[] = [
     exclusiveEffect: "Crit hits restore 1% HP",
     imageUrl: null,
     iconUrl: null,
-    mech: { id: "m1", slug: "shadow-warrior", name: "Shadow Warrior", iconUrl: null },
+    mech: { id: "m1", slug: "shadow-warrior", name: "Shadow Warrior", imageUrl: null },
   },
   {
     id: "a2",

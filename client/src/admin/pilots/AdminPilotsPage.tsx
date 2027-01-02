@@ -5,6 +5,7 @@ import type { Pilot } from "../../api/types";
 import { LoadingSkeleton } from "../../components/LoadingSkeleton";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { AdminTableFilters } from "../AdminTableFilters";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 export function AdminPilotsPage() {
   const { data, isPending, isError, refetch } = usePilots();
@@ -13,7 +14,7 @@ export function AdminPilotsPage() {
   // Pilots have no type/tier — name search only.
   const [search, setSearch] = useState("");
 
-  const filtered = (data ?? []).filter((pilot) =>
+  const filtered = sortNewestFirst(data ?? []).filter((pilot) =>
     pilot.name.toLowerCase().includes(search.trim().toLowerCase())
   );
 

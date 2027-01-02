@@ -172,7 +172,9 @@ describe("planMechImport", () => {
   it("uses uploaded urls for images and keeps a skin's old art when none is supplied", () => {
     const parsed = ok({
       image: "art/shadow.png",
-      icon: "/uploads/icon.webp",
+      // Retired keys from older files: ignored, not an error.
+      icon: "old-icon.png",
+      cardSkillIcon: "old-card.png",
       skins: [{ name: "Oni" }, { name: "New", image: "new.png" }],
     });
     expect(mechImageKeys(parsed)).toEqual(["shadow", "new"]);
@@ -183,7 +185,7 @@ describe("planMechImport", () => {
       new Map([["shadow", "/uploads/shadow.webp"]]),
     );
     expect(plan.patch.imageUrl).toBe("/uploads/shadow.webp");
-    expect(plan.patch.iconUrl).toBe("/uploads/icon.webp");
+    expect(plan.patch).not.toHaveProperty("iconUrl");
     expect(plan.skins!.map((s) => s.imageUrl)).toEqual(["/uploads/oni.webp", null]);
   });
 });

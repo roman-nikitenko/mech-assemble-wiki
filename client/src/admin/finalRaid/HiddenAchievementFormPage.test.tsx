@@ -7,7 +7,7 @@ import { HiddenAchievementFormPage } from "./HiddenAchievementFormPage";
 import type { HiddenAchievement } from "../../api/types";
 
 const existing: HiddenAchievement = {
-  id: "a1",
+  createdAt: "2026-01-01T00:00:00Z", id: "a1",
   name: "Lone Wolf",
   description: "Clear the remaining enemies after your teammate is defeated.",
   iconUrl: null,

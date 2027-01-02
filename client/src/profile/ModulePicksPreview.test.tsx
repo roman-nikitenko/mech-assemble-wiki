@@ -4,14 +4,14 @@ import userEvent from "@testing-library/user-event";
 import { ModulePicksPreview } from "./ModulePicksPreview";
 import type { GameType, ModuleQuality, ModuleSelection, ModuleSummary } from "../api/types";
 
-const types: GameType[] = [{ id: "t-ice", name: "Ice", iconUrl: null }];
+const types: GameType[] = [{ createdAt: "2026-01-01T00:00:00Z", id: "t-ice", name: "Ice", iconUrl: null }];
 const qualities: ModuleQuality[] = [
-  { id: "qGold", name: "Gold", iconUrl: null, hp: "22.00k", atk: "4400", def: "2200", effect1Value: "+30%", effectCount: 2, sortOrder: 5 },
-  { id: "qMythic", name: "Mythic", iconUrl: null, hp: "54.00k", atk: "10.80k", def: "5400", effect1Value: "+50%", effectCount: 3, sortOrder: 6 },
+  { createdAt: "2026-01-01T00:00:00Z", id: "qGold", name: "Gold", iconUrl: null, hp: "22.00k", atk: "4400", def: "2200", effect1Value: "+30%", effectCount: 2, sortOrder: 5 },
+  { createdAt: "2026-01-01T00:00:00Z", id: "qMythic", name: "Mythic", iconUrl: null, hp: "54.00k", atk: "10.80k", def: "5400", effect1Value: "+50%", effectCount: 3, sortOrder: 6 },
 ];
 const modules: ModuleSummary[] = [
-  { id: "m1", name: "Ammo Chain", iconUrl: null, effect2Target: "Weapon", effect3Target: "Weapon", bonuses: [] },
-  { id: "m2", name: "Hunter", iconUrl: null, effect2Target: "Weapon", effect3Target: "Weapon", bonuses: [] },
+  { createdAt: "2026-01-01T00:00:00Z", id: "m1", name: "Ammo Chain", iconUrl: null, effect2Target: "Weapon", effect3Target: "Weapon", bonuses: [] },
+  { createdAt: "2026-01-01T00:00:00Z", id: "m2", name: "Hunter", iconUrl: null, effect2Target: "Weapon", effect3Target: "Weapon", bonuses: [] },
 ];
 
 describe("ModulePicksPreview", () => {

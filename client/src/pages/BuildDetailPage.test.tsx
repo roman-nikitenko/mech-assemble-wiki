@@ -25,8 +25,6 @@ const awakeningLevel = (n: number, over: Partial<AwakeningLevel> = {}): Awakenin
 
 const mechDetail: MechDetail = {
   ...mechSummary,
-  iconUrl: null,
-  cardSkillIconUrl: null,
   ssViewerUrl: null,
   specialBonus: null,
   lore: null,
@@ -79,9 +77,9 @@ const FAMILY: PostedBuild = {
 
 // Drone catalog + a build with one Battle drone equipped in slot 1.
 const droneTypes: DroneType[] = [
-  { id: "dt1", name: "Battle", iconUrl: null },
-  { id: "dt2", name: "Bombardment", iconUrl: null },
-  { id: "dt3", name: "Support", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "dt1", name: "Battle", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "dt2", name: "Bombardment", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "dt3", name: "Support", iconUrl: null },
 ];
 const drones: Drone[] = [
   {
@@ -119,7 +117,6 @@ const weapon: WeaponSummary = {
   tier: "S",
   rankUpPreview: [],
   imageUrl: null,
-  iconUrl: null,
   type: null,
   mech: null,
   pilot: null,

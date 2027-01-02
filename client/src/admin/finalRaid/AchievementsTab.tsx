@@ -6,6 +6,7 @@ import { LoadingSkeleton } from "../../components/LoadingSkeleton";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { ACHIEVEMENT_TIERS } from "../../lib/achievementQuality";
 import { rewardIcon, rewardLabel } from "../../lib/rewardIcons";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 /** The "Hidden achievements" tab of the Final Raid page. */
 export function AchievementsTab() {
@@ -15,7 +16,7 @@ export function AchievementsTab() {
   const [search, setSearch] = useState("");
   const [tier, setTier] = useState(""); // "" = every quality
 
-  const filtered = (data ?? []).filter(
+  const filtered = sortNewestFirst(data ?? []).filter(
     (a) =>
       a.name.toLowerCase().includes(search.trim().toLowerCase()) &&
       (tier === "" || a.tier === Number(tier))

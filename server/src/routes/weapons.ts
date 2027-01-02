@@ -73,9 +73,9 @@ async function validateWeaponLinks(input: {
 // detail endpoint. The legacy `upgrades` tree is deliberately omitted (dormant).
 const WEAPON_DETAIL_INCLUDE = {
   type: { select: { id: true, name: true, iconUrl: true } },
-  // iconUrl + a bonus feed the detail page's linked mech/pilot rows.
+  // Pictures + a bonus feed the detail page's linked mech/pilot rows.
   // slug lets the "linked mech" row link to the pretty /mechs/<slug> URL.
-  mech: { select: { id: true, slug: true, name: true, iconUrl: true, specialBonus: true } },
+  mech: { select: { id: true, slug: true, name: true, imageUrl: true, specialBonus: true } },
   pilot: { select: { id: true, name: true, iconUrl: true, relationshipBonus: true } },
   weaponSkins: true,
   skillNodes: { orderBy: { sortOrder: "asc" as const } },

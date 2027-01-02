@@ -4,6 +4,7 @@ import { imageSrc, useDeleteModuleQuality, useModuleQualities } from "../../api/
 import type { ModuleQuality } from "../../api/types";
 import { LoadingSkeleton } from "../../components/LoadingSkeleton";
 import { ErrorPanel } from "../../components/ErrorPanel";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 export function AdminModuleQualitiesPage() {
   const { data, isPending, isError, refetch } = useModuleQualities();
@@ -49,7 +50,7 @@ export function AdminModuleQualitiesPage() {
                   </td>
                 </tr>
               )}
-              {(data ?? []).map((quality) => (
+              {sortNewestFirst(data ?? []).map((quality) => (
                 <tr key={quality.id} className="border-t border-edge">
                   <td className="px-4 py-2">
                     {quality.iconUrl ? (

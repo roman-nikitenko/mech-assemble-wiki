@@ -8,7 +8,7 @@ import type { ArsenalPiece, ArsenalSet, HiddenAchievement } from "../../api/type
 
 const sets: ArsenalSet[] = [
   {
-    id: "s1",
+    createdAt: "2026-01-01T00:00:00Z", id: "s1",
     name: "Swift Set",
     iconUrl: null,
     twoPieceBonus: "Fire Rate +100%",
@@ -20,7 +20,7 @@ const sets: ArsenalSet[] = [
 
 const pieces: ArsenalPiece[] = [
   {
-    id: "p1",
+    createdAt: "2026-01-01T00:00:00Z", id: "p1",
     name: "Swift Belt",
     iconUrl: null,
     slot: "Belt",
@@ -31,7 +31,7 @@ const pieces: ArsenalPiece[] = [
     sortOrder: 0,
   },
   {
-    id: "p2",
+    createdAt: "2026-01-01T00:00:00Z", id: "p2",
     name: "Computation Rune",
     iconUrl: null,
     slot: "Breastplate",
@@ -45,7 +45,7 @@ const pieces: ArsenalPiece[] = [
 
 const achievements: HiddenAchievement[] = [
   {
-    id: "a1",
+    createdAt: "2026-01-01T00:00:00Z", id: "a1",
     name: "Lone Wolf",
     description: "Clear the remaining enemies after your teammate is defeated.",
     iconUrl: null,

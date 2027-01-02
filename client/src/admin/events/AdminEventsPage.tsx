@@ -8,6 +8,7 @@ import { EVENT_CATEGORIES, categoryInfo } from "../../lib/eventCategories";
 import { downloadTextFile } from "../../lib/downloadFile";
 import { eventsToExportJson } from "../../lib/eventsImport";
 import { ImportEventsDialog } from "./ImportEventsDialog";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 export function AdminEventsPage() {
   const { data, isPending, isError, refetch } = useEvents();
@@ -19,9 +20,8 @@ export function AdminEventsPage() {
 
   const query = search.trim().toLowerCase();
   // Newest first: the admin mostly edits what is running or coming up.
-  const visible = (data ?? [])
-    .filter((e) => (!query || e.name.toLowerCase().includes(query)) && (category === "" || e.category === category))
-    .sort((a, b) => b.startDate.localeCompare(a.startDate) || a.name.localeCompare(b.name));
+  const visible = sortNewestFirst(data ?? [])
+    .filter((e) => (!query || e.name.toLowerCase().includes(query)) && (category === "" || e.category === category));
 
   const btn = "min-h-11 cursor-pointer rounded-lg border border-edge px-4 py-2 text-sm font-semibold hover:border-accent/60 disabled:opacity-50";
 

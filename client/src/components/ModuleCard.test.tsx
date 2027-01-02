@@ -5,12 +5,12 @@ import { ModuleCard } from "./ModuleCard";
 import type { GameType, ModuleQuality, ModuleSummary } from "../api/types";
 
 const types: GameType[] = [
-  { id: "t1", name: "Ice", iconUrl: null },
-  { id: "t2", name: "Fire", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "t1", name: "Ice", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "t2", name: "Fire", iconUrl: null },
 ];
 
 const goldQuality: ModuleQuality = {
-  id: "qGold",
+  createdAt: "2026-01-01T00:00:00Z", id: "qGold",
   name: "Gold",
   iconUrl: null,
   hp: "22.00k",
@@ -22,7 +22,7 @@ const goldQuality: ModuleQuality = {
 };
 
 const module: ModuleSummary = {
-  id: "m1",
+  createdAt: "2026-01-01T00:00:00Z", id: "m1",
   name: "Ammo Chain",
   iconUrl: null,
   effect2Target: "Weapon",
@@ -34,7 +34,7 @@ const module: ModuleSummary = {
       effectText: "reload -0.5s",
       sortOrder: 0,
       mech: null,
-      weapon: { id: "w1", slug: null, name: "Rail Gun", iconUrl: null },
+      weapon: { id: "w1", slug: null, name: "Rail Gun", imageUrl: null },
     },
   ],
 };

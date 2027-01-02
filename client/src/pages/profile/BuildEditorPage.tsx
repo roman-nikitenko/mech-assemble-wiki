@@ -1,10 +1,11 @@
+import mechKindIcon from "../../assets/build-kind/mech.png";
+import weaponKindIcon from "../../assets/build-kind/weapon.png";
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import {
   imageSrc,
   srcSet,
-  CARD_SIZES,
   useAircraft,
   useAircraftAttributes,
   useDrones,
@@ -30,7 +31,7 @@ import { withUniversalCores } from "../../profile/universalCoreSkills";
 import { NotesField } from "../../profile/NotesField";
 import { useMe } from "../../auth/useMe";
 import { useCreateBuild, useMyBuilds, useUpdateBuild } from "../../auth/useBuilds";
-import { RankBadge } from "../../components/RankBadge";
+import { ArtCard } from "../../components/ArtCard";
 import { FilterBar } from "../../components/FilterBar";
 import { LoadingSkeleton } from "../../components/LoadingSkeleton";
 import { BuildModuleCard } from "./BuildModuleCard";
@@ -76,6 +77,12 @@ const WEAPON_SLOT_POS = [
   "right-[8%] bottom-[14%]",
 ];
 
+// The two big choices on the first screen of a new build.
+const SUBJECT_KINDS = [
+  { kind: "mech", label: "Mech", icon: mechKindIcon },
+  { kind: "weapon", label: "Weapon", icon: weaponKindIcon },
+] as const;
+
 /** Thin shell that resolves the build to edit BEFORE mounting the real editor.
     Builds now live server-side, so in edit mode we wait for the owner's build
     list to load and hand the row down as a prop — that keeps the editor's lazy
@@ -98,9 +105,9 @@ export function BuildEditorPage() {
   return <BuildEditorContent key={buildId ?? "new"} existing={existing} />;
 }
 
-/** Two-step build editor. Step 1 picks the SUBJECT: a mech (full build —
-    8 skills + 4 weapons, each weapon with its own skills) or a single
-    weapon (lean build — just that weapon's skills). One component for
+/** The build editor. First the KIND of build: a mech (full build — 8 skills +
+    4 weapons, each weapon with its own skills) or a single weapon (lean build —
+    just that weapon's skills). Then which one, then the board. One component for
     /new and /:buildId/edit — the route param decides. */
 function BuildEditorContent({ existing }: { existing: PostedBuild | undefined }) {
   const { buildId } = useParams<{ buildId: string }>();
@@ -145,6 +152,10 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
   const [weaponName, setWeaponName] = useState("");
   const [weaponTypeId, setWeaponTypeId] = useState("");
   const [weaponTier, setWeaponTier] = useState<MechRank | "">("");
+
+  // What the build is about, chosen on the first screen; decides which list the
+  // picker shows. Not saved — a saved build already says which one it is.
+  const [subjectKind, setSubjectKind] = useState<"mech" | "weapon" | null>(null);
 
   // Step-1 subject picker filters — the same FilterBar the browse page uses,
   // shared across both the mech grid and the single-weapon grid (mechs and
@@ -196,7 +207,38 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
     );
   }
 
-  // ----- step 1: pick the build's subject (mech or single weapon) -----
+  // Filters belong to one list: a type picked for mechs shouldn't narrow weapons.
+  function chooseKind(kind: "mech" | "weapon" | null) {
+    setSubjectKind(kind);
+    setPickTypeIds([]);
+    setPickRanks([]);
+    setPickSearch("");
+  }
+
+  // ----- step 1: mech or weapon? -----
+  if (mechId === null && buildWeaponId === null && subjectKind === null) {
+    return (
+      <main className="mx-auto max-w-6xl px-4 py-6">
+        <Link to="/profile" className="text-sm text-ink-dim hover:text-accent">← My Profile</Link>
+        <h2 className="mt-6 text-center text-xl font-bold">What is your build about?</h2>
+        <div className="mx-auto mt-4 grid max-w-xl grid-cols-2 gap-4">
+          {SUBJECT_KINDS.map(({ kind, label, icon }) => (
+            <button
+              key={kind}
+              type="button"
+              onClick={() => chooseKind(kind)}
+              className="flex min-h-52 flex-col items-center justify-center gap-4 rounded-xl border border-edge bg-surface p-4 text-xl font-bold hover:border-accent/60 hover:bg-surface-2"
+            >
+              <img src={icon} alt="" className="h-28 w-32 object-contain" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </main>
+    );
+  }
+
+  // ----- step 2: pick the mech or the weapon -----
   if (mechId === null && buildWeaponId === null) {
     // Same client-side filtering as the browse page: OR within each group,
     // AND across groups, empty group = no filter. One search box matches a
@@ -218,7 +260,9 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
 
     return (
       <main className="mx-auto max-w-6xl px-4 py-6">
-        <Link to="/profile" className="text-sm text-ink-dim hover:text-accent">← My Profile</Link>
+        <button type="button" onClick={() => chooseKind(null)} className="text-sm text-ink-dim hover:text-accent">
+          ← Mech or weapon
+        </button>
 
         <div className="mt-4">
           <FilterBar
@@ -233,76 +277,59 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
               setPickTypeIds([]);
               setPickRanks([]);
             }}
-            rankGroupLabel="rank / tier"
-            searchPlaceholder="Search mechs & weapons..."
+            rankGroupLabel={subjectKind === "mech" ? "rank" : "tier"}
+            searchPlaceholder={subjectKind === "mech" ? "Search mechs..." : "Search weapons..."}
           />
         </div>
 
-        <h2 className="mt-6 text-xl font-bold">Choose a mech</h2>
-        {mechs.isPending ? (
-          <LoadingSkeleton variant="cards" />
-        ) : pickMechs.length === 0 ? (
-          <p className="mt-4 text-sm text-ink-dim">No mechs match.</p>
-        ) : (
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {pickMechs.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setMechId(m.id)}
-                className="rounded-xl border cursor-pointer border-edge bg-surface p-4 text-left hover:border-accent/60"
-              >
-                {m.imageUrl && (
-                  <img
-                    src={imageSrc(m.imageUrl)}
-                    srcSet={srcSet(m.imageUrl)}
-                    sizes={CARD_SIZES}
-                    alt=""
-                    loading="lazy"
-                    className="mb-2 h-48 w-full rounded-lg border border-edge object-cover"
+        {subjectKind === "mech" ? (
+          <>
+            <h2 className="mt-6 text-xl font-bold">Choose a mech</h2>
+            {mechs.isPending ? (
+              <LoadingSkeleton variant="cards" />
+            ) : pickMechs.length === 0 ? (
+              <p className="mt-4 text-sm text-ink-dim">No mechs match.</p>
+            ) : (
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {pickMechs.map((m) => (
+                  <ArtCard
+                    key={m.id}
+                    onClick={() => setMechId(m.id)}
+                    name={m.name}
+                    imageUrl={m.imageUrl}
+                    createdAt={m.createdAt}
+                    rank={m.rank}
+                    type={m.type}
+                    fallback="🤖"
                   />
-                )}
-                <div className="flex items-start justify-between gap-2">
-                  <p className="font-bold">{m.name}</p>
-                  <RankBadge rank={m.rank} />
-                </div>
-                {m.epithet && <p className="text-sm text-ink-dim">{m.epithet}</p>}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <h2 className="mt-8 text-xl font-bold">…or a build for a single weapon</h2>
-        {weapons.isPending ? (
-          <LoadingSkeleton variant="cards" />
-        ) : pickWeapons.length === 0 ? (
-          <p className="mt-4 text-sm text-ink-dim">No weapons match.</p>
+                ))}
+              </div>
+            )}
+          </>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {pickWeapons.map((w) => (
-              <button
-                key={w.id}
-                type="button"
-                onClick={() => setBuildWeaponId(w.id)}
-                className="rounded-xl border cursor-pointer border-edge bg-surface p-4 text-left hover:border-accent/60"
-              >
-                {(w.iconUrl ?? w.imageUrl) && (
-                  <img
-                    src={imageSrc(w.iconUrl ?? w.imageUrl!)}
-                    srcSet={srcSet(w.iconUrl ?? w.imageUrl!)}
-                    sizes={CARD_SIZES}
-                    alt=""
-                    loading="lazy"
-                    className="mb-2 h-48 w-full rounded-lg border border-edge object-cover"
+          <>
+            <h2 className="mt-6 text-xl font-bold">Choose a weapon</h2>
+            {weapons.isPending ? (
+              <LoadingSkeleton variant="cards" />
+            ) : pickWeapons.length === 0 ? (
+              <p className="mt-4 text-sm text-ink-dim">No weapons match.</p>
+            ) : (
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {pickWeapons.map((w) => (
+                  <ArtCard
+                    key={w.id}
+                    onClick={() => setBuildWeaponId(w.id)}
+                    name={w.name}
+                    imageUrl={w.imageUrl}
+                    createdAt={w.createdAt}
+                    rank={w.tier}
+                    type={w.type}
+                    fallback="⚔️"
                   />
-                )}
-                <div className="flex items-start justify-between gap-2">
-                  <p className="font-bold">{w.name}</p>
-                  <RankBadge rank={w.tier} />
-                </div>
-              </button>
-            ))}
-          </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </main>
     );
@@ -341,8 +368,8 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
   // A linked skill's corner badge shows its gate partner's icon; this maps any
   // mech/weapon id in play to its icon (the partner is always in the build).
   const linkedIcons: Record<string, string | null> = {};
-  for (const w of allWeapons) linkedIcons[w.id] = w.iconUrl;
-  if (mech) linkedIcons[mech.id] = mech.iconUrl;
+  for (const w of allWeapons) linkedIcons[w.id] = w.imageUrl;
+  if (mech) linkedIcons[mech.id] = mech.imageUrl;
 
   // Equipped weapons resolved against the live list; a stored id whose
   // weapon was deleted from the wiki simply doesn't render.
@@ -376,6 +403,7 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
     // A different mech has a different skill pool — picks can't survive.
     // Weapons (and their skill picks) stay: any weapon fits any mech.
     setMechId(null);
+    chooseKind("mech");
     setPickedIds([]);
     // Awakening progress belongs to one mech too — even when the next mech's
     // track has the same key ("2-2"), it isn't that mech's progress.
@@ -390,7 +418,7 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
       .filter((s) => s.type === "Core")
       .map((s) => ({
         skill: s,
-        art: buildWeapon?.iconUrl ?? buildWeapon?.imageUrl,
+        art: buildWeapon?.imageUrl,
         onRemove: () =>
           setPickedIds(
             resolvePicks(
@@ -405,7 +433,7 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
         .filter((s) => s.type === "Core")
         .map((s) => ({
           skill: s,
-          art: mech?.cardSkillIconUrl,
+          art: mech?.imageUrl,
           onRemove: () =>
             setPickedIds(
               resolvePicks(mechPickable, pickedIds.filter((id) => id !== s.id), mechGranted).map(
@@ -418,7 +446,7 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
           .filter((s) => s.type === "Core")
           .map((s) => ({
             skill: s,
-            art: w.iconUrl ?? w.imageUrl,
+            art: w.imageUrl,
             onRemove: () =>
               setWeaponSkillIds((prev) => ({
                 ...prev,
@@ -468,6 +496,7 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
 
   function changeWeapon() {
     setBuildWeaponId(null);
+    chooseKind("weapon");
     setPickedIds([]);
   }
 
@@ -615,26 +644,28 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
       <main className="mx-auto max-w-6xl px-4 py-6">
         <Link to="/profile" className="text-sm text-ink-dim hover:text-accent">← My Profile</Link>
 
-        <div className="relative mt-3 h-[765px] overflow-hidden rounded-xl border border-edge bg-surface">
-          {buildWeapon?.imageUrl && (
-            <img src={imageSrc(buildWeapon.imageUrl)} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent" />
-          <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
-            <p className="text-2xl font-black tracking-tight">
-              {buildWeapon?.name ?? (weapons.isPending ? "Loading…" : "This weapon no longer exists")}
-            </p>
-            <button
-              type="button"
-              onClick={changeWeapon}
-              className="min-h-11 rounded-lg cursor-pointer border border-edge bg-surface/80 px-4 text-sm hover:border-accent/60"
-            >
-              Change weapon
-            </button>
+        {/* weapon art + build meta side by side, the same layout as a mech build */}
+        <div className="mt-3 md:flex md:items-start md:gap-4">
+          <div className="relative h-[400px] max-w-full md:min-w-[369px] md:shrink-0 overflow-hidden rounded-xl border border-edge bg-surface">
+            {buildWeapon?.imageUrl && (
+              <img src={imageSrc(buildWeapon.imageUrl)} alt="" className="absolute inset-0 h-full w-full object-contain" />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent" />
+            <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
+              <p className="text-2xl font-black tracking-tight">
+                {buildWeapon?.name ?? (weapons.isPending ? "Loading…" : "This weapon no longer exists")}
+              </p>
+              <button
+                type="button"
+                onClick={changeWeapon}
+                className="min-h-11 rounded-lg cursor-pointer border border-edge bg-surface/80 px-4 text-sm hover:border-accent/60"
+              >
+                Change weapon
+              </button>
+            </div>
           </div>
+          <div className="mt-4 md:mt-0 md:flex-1">{nameNotes}</div>
         </div>
-
-        <div className="mt-4">{nameNotes}</div>
 
         {coreSection}
 
@@ -646,7 +677,7 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
           granted={buildWeaponGranted}
           pickedIds={pickedIds}
           onPickedChange={setPickedIds}
-          cardImageUrl={buildWeapon?.iconUrl ?? buildWeapon?.imageUrl}
+          cardImageUrl={buildWeapon?.imageUrl}
           defaultExpanded
           loading={weapons.isPending}
           globalCoreCount={corePool.length}
@@ -666,7 +697,7 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
       <div className="mt-3 md:flex md:items-start md:gap-4">
       <div className="relative h-[765px] max-w-full md:min-w-[369px] md:shrink-0 overflow-hidden rounded-xl border border-edge bg-surface">
         {mech?.imageUrl && (
-          <img src={imageSrc(mech.imageUrl)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={imageSrc(mech.imageUrl)} alt="" className="absolute inset-0 h-full w-full object-contain" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent" />
 
@@ -684,9 +715,9 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
               onClick={() => removeWeapon(w.id)}
               className={`absolute ${pos} h-24 w-24 overflow-hidden rounded-xl border-2 border-accent/70 bg-surface/80 backdrop-blur hover:border-fire/70`}
             >
-              {(w.iconUrl ?? w.imageUrl) ? (
+              {w.imageUrl ? (
                 <img
-                  src={imageSrc(w.iconUrl ?? w.imageUrl!)}
+                  src={imageSrc(w.imageUrl!)}
                   alt=""
                   className="h-full w-full object-cover"
                 />
@@ -780,7 +811,7 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
         <div className="flex gap-2 overflow-x-auto pb-2">
           {filteredWeapons.map((w) => {
             const isEquipped = weaponIds.includes(w.id);
-            const art = w.iconUrl ?? w.imageUrl;
+            const art = w.imageUrl;
             return (
               // Icon-only by design; the name lives in the tooltip and the
               // accessible label so the card still reads as the weapon.
@@ -838,7 +869,7 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
             <div className="mt-3 max-w-xl">
               <AwakeningEffectBox
                 cores={reachedCores(detail.data?.awakeningLevels ?? [], effectiveAwakeningStep)}
-                mechIconUrl={detail.data?.iconUrl ?? null}
+                mechIconUrl={detail.data?.imageUrl ?? null}
               />
             </div>
           )}
@@ -850,7 +881,7 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
         granted={mechGranted}
         pickedIds={pickedIds}
         onPickedChange={setPickedIds}
-        cardImageUrl={mech?.cardSkillIconUrl}
+        cardImageUrl={mech?.imageUrl}
         defaultExpanded
         loading={detail.isPending}
         globalCoreCount={corePool.length}
@@ -869,7 +900,7 @@ function BuildEditorContent({ existing }: { existing: PostedBuild | undefined })
             granted={weaponGranted(w)}
             pickedIds={weaponSkillIds[w.id] ?? []}
             onPickedChange={(ids) => setWeaponSkillIds((prev) => ({ ...prev, [w.id]: ids }))}
-            cardImageUrl={w.iconUrl ?? w.imageUrl}
+            cardImageUrl={w.imageUrl}
             globalCoreCount={corePool.length}
             linkedIcons={linkedIcons}
           />

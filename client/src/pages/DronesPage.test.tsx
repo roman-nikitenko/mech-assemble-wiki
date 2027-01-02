@@ -7,8 +7,8 @@ import { DronesPage } from "./DronesPage";
 import type { Drone, DroneType } from "../api/types";
 
 const droneTypes: DroneType[] = [
-  { id: "dt-fire", name: "Fire", iconUrl: null },
-  { id: "dt-ice", name: "Ice", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "dt-fire", name: "Fire", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "dt-ice", name: "Ice", iconUrl: null },
 ];
 
 const base = {

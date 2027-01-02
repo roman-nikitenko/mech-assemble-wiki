@@ -46,6 +46,7 @@ function formatSet(row: SetRow) {
     name: row.name,
     bonus: row.bonus,
     sortOrder: row.sortOrder,
+    createdAt: row.createdAt,
     accessories: row.members.map((m) => m.accessory),
   };
 }

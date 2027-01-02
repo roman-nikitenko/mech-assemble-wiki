@@ -7,6 +7,7 @@ import { ErrorPanel } from "../../components/ErrorPanel";
 import { RankBadge } from "../../components/RankBadge";
 import { TypeBadge } from "../../components/TypeBadge";
 import { AdminTableFilters } from "../AdminTableFilters";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 export function AdminWeaponsPage() {
   const { data, isPending, isError, refetch } = useWeapons();
@@ -17,7 +18,7 @@ export function AdminWeaponsPage() {
   const [typeId, setTypeId] = useState("");
   const [tier, setTier] = useState("");
 
-  const filtered = (data ?? []).filter(
+  const filtered = sortNewestFirst(data ?? []).filter(
     (weapon) =>
       weapon.name.toLowerCase().includes(search.trim().toLowerCase()) &&
       (typeId === "" || weapon.type?.id === typeId) &&

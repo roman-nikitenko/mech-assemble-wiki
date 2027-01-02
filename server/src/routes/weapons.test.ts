@@ -55,7 +55,6 @@ describe("POST /api/weapons", () => {
       pilotId: pilot.id,
       rankUpPreview: ["DMG +30%", "Cooldown -25%", "", "", "", "", ""],
       imageUrl: "/uploads/fake-weapon.png",
-      iconUrl: "/uploads/fake-weapon-icon.png",
       skins: [
         {
           name: "[test:weapons] Gold",
@@ -75,7 +74,6 @@ describe("POST /api/weapons", () => {
     expect(res.body.pilot.name).toBe("[test:weapons] Face");
     // both art slots round-trip
     expect(res.body.imageUrl).toBe("/uploads/fake-weapon.png");
-    expect(res.body.iconUrl).toBe("/uploads/fake-weapon-icon.png");
 
     // either/or: the pilot left their mech
     const moved = await prisma.pilot.findUnique({ where: { id: pilot.id } });
@@ -459,7 +457,7 @@ describe("GET /api/weapons/:id", () => {
       id: mech.id,
       slug: null,
       name: "[test:weapons] Kit Owner",
-      iconUrl: null,
+      imageUrl: null,
       specialBonus: null,
     });
     expect(res.body.weaponSkins).toHaveLength(1);
@@ -516,5 +514,19 @@ describe("GET /api/weapons/:id", () => {
     expect(node?.name).toBe("Pilot Bond");
     expect(node?.linkedWeaponId).toBeNull();
     expect(node?.type).toBe("Normal");
+  });
+});
+
+describe("a weapon has one picture", () => {
+  it("ignores the retired icon field and keeps what older weapons still hold", async () => {
+    const name = "[test:weapons] One Picture";
+    const created = await request(app).post("/api/weapons").set(ADMIN).send({ name, iconUrl: "/uploads/icon.png" });
+    expect(created.status).toBe(201);
+    expect((await prisma.weapon.findUnique({ where: { id: created.body.id } }))?.iconUrl).toBeNull();
+
+    await prisma.weapon.update({ where: { id: created.body.id }, data: { iconUrl: "/uploads/old.png" } });
+    const saved = await request(app).put(`/api/weapons/${created.body.id}`).set(ADMIN).send({ name });
+    expect(saved.status).toBe(200);
+    expect((await prisma.weapon.findUnique({ where: { id: created.body.id } }))?.iconUrl).toBe("/uploads/old.png");
   });
 });

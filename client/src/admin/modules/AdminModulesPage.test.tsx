@@ -7,7 +7,7 @@ import type { ModuleSummary } from "../../api/types";
 
 const modules: ModuleSummary[] = [
   {
-    id: "mod1",
+    createdAt: "2026-01-01T00:00:00Z", id: "mod1",
     name: "Ammo Chain",
     iconUrl: null,
     effect2Target: "Weapon",

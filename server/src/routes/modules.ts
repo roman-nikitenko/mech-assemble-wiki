@@ -11,8 +11,8 @@ const DETAIL_INCLUDE = {
   bonuses: {
     orderBy: { sortOrder: "asc" },
     include: {
-      mech: { select: { id: true, slug: true, name: true, iconUrl: true } },
-      weapon: { select: { id: true, slug: true, name: true, iconUrl: true } },
+      mech: { select: { id: true, slug: true, name: true, imageUrl: true } },
+      weapon: { select: { id: true, slug: true, name: true, imageUrl: true } },
     },
   },
 } satisfies Prisma.ModuleInclude;
