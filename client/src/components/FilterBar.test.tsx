@@ -5,8 +5,8 @@ import { FilterBar } from "./FilterBar";
 import type { GameType } from "../api/types";
 
 const TYPES: GameType[] = [
-  { id: "t-fire", name: "Fire", iconUrl: "/fire.svg" },
-  { id: "t-thunder", name: "Thunder", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "t-fire", name: "Fire", iconUrl: "/fire.svg" },
+  { createdAt: "2026-01-01T00:00:00Z", id: "t-thunder", name: "Thunder", iconUrl: null },
 ];
 
 function setup(overrides: Partial<Parameters<typeof FilterBar>[0]> = {}) {

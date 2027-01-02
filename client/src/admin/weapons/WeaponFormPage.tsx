@@ -350,11 +350,6 @@ export function WeaponFormPage() {
             value={form.imageUrl ?? null}
             onChange={(url) => set("imageUrl", url)}
           />
-          <ImageUploadField
-            label="Icon"
-            value={form.iconUrl ?? null}
-            onChange={(url) => set("iconUrl", url)}
-          />
         </div>
 
         <fieldset>

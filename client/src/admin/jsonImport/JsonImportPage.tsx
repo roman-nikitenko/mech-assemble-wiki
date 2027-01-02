@@ -4,6 +4,7 @@ import { fetchJson, sendJson, uploadImage } from "../../api/client";
 import { imageKey } from "../../lib/eventsImport";
 import { count } from "../../lib/kitImport";
 import { ExampleJson } from "../ExampleJson";
+import { FileDropField } from "../FileDropField";
 import { readText } from "../readText";
 import {
   EXAMPLE_BULK_JSON, KIND_LABEL, bulkImageKeys, parseBulkFiles, previewBulk, runBulk,
@@ -31,13 +32,11 @@ export function JsonImportPage() {
   const writable = rows.filter((r) => r.action !== "skip").length;
   const updates = rows.filter((r) => r.action === "update").length;
 
-  async function chooseJson(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = [...(e.target.files ?? [])];
+  async function chooseJson(files: File[]) {
     setData(null);
     setRows([]);
     setResult(null);
     setError("");
-    if (files.length === 0) return;
     setBusy("Reading…");
     try {
       const contents = await Promise.all(files.map(async (f) => {
@@ -87,17 +86,15 @@ export function JsonImportPage() {
         hint="Each entry uses the same fields as the form importers; only name is required. A single exported file (mech, weapon…) works too."
       />
 
-      <label className="mt-4 block text-sm font-semibold" htmlFor="bulk-json">JSON files</label>
-      <input
-        id="bulk-json" type="file" accept=".json,application/json" multiple disabled={busy !== ""}
-        onChange={chooseJson} className="mt-1 block w-full text-sm"
+      <FileDropField label="JSON files" kind="json" multiple disabled={busy !== ""} onFiles={chooseJson} />
+      <FileDropField
+        label="Image files"
+        kind="image"
+        multiple
+        disabled={busy !== ""}
+        hint="Optional, matched by file name."
+        onFiles={setImages}
       />
-      <label className="mt-3 block text-sm font-semibold" htmlFor="bulk-images">Image files</label>
-      <input
-        id="bulk-images" type="file" accept="image/*" multiple disabled={busy !== ""}
-        onChange={(e) => setImages([...(e.target.files ?? [])])} className="mt-1 block w-full text-sm"
-      />
-      <p className="mt-1 text-xs text-ink-dim">Optional, matched by file name.</p>
 
       {error && <p role="alert" className="mt-3 text-sm text-fire">{error}</p>}
       {busy && <p role="status" className="mt-3 text-sm text-ink-dim">{busy}</p>}

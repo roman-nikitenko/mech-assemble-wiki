@@ -8,7 +8,7 @@ import { EventFormPage } from "./EventFormPage";
 import type { CalendarEvent, EventAsset } from "../../api/types";
 
 const ev = (over: Partial<CalendarEvent>): CalendarEvent => ({
-  id: "e1", gameId: 1021, name: "Gacha", category: "draw", startDate: "2026-11-01", endDate: "2026-11-07",
+  createdAt: "2026-01-01T00:00:00Z", id: "e1", gameId: 1021, name: "Gacha", category: "draw", startDate: "2026-11-01", endDate: "2026-11-07",
   minServerDay: 28, featuring: null, iconUrl: null, backgroundUrl: null, otherBackgrounds: [], rewards: [], ...over,
 });
 const EVENTS = [ev({}), ev({ id: "e2", gameId: 5032, name: "Air War Simulation", category: "rank" })];

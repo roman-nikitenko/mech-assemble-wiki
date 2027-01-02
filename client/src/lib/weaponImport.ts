@@ -13,7 +13,7 @@ import {
 
 export const WEAPON_FORMAT = "mech-assemble-weapon";
 
-const TEXT_FIELDS = ["tier", "type", "description", "linkedEffect", "pilot", "mech", "image", "icon"] as const;
+const TEXT_FIELDS = ["tier", "type", "description", "linkedEffect", "pilot", "mech", "image"] as const;
 type TextField = (typeof TEXT_FIELDS)[number];
 
 /** A validated file. An absent field means "leave the form as it is". */
@@ -48,7 +48,7 @@ function parse(json: unknown): ParsedWeaponFile {
 export const parseWeaponFile = (json: unknown): ParseResult<ParsedWeaponFile> => runParser(() => parse(json));
 
 export function weaponImageKeys(file: ParsedWeaponFile): string[] {
-  return imageKeys([file.image, file.icon, ...(file.skins ?? []).map((s) => s.image)]);
+  return imageKeys([file.image, ...(file.skins ?? []).map((s) => s.image)]);
 }
 
 export interface WeaponImportContext {
@@ -97,8 +97,6 @@ export function planWeaponImport(
 
   const image = imageUrl(file.image, urls);
   if (image) patch.imageUrl = image;
-  const icon = imageUrl(file.icon, urls);
-  if (icon) patch.iconUrl = icon;
 
   const plan: WeaponImportPlan = { patch, tierSkills: [], warnings };
   if (file.rankUp) plan.rankUp = pad(file.rankUp, RANK_UP_SLOTS);

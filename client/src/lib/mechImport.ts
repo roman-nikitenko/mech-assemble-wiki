@@ -19,7 +19,7 @@ export const MECH_FORMAT = "mech-assemble-mech";
 
 const TEXT_FIELDS = [
   "rank", "type", "epithet", "specialBonus", "lore",
-  "pilot", "weapon", "accessory", "image", "icon", "cardSkillIcon",
+  "pilot", "weapon", "accessory", "image",
 ] as const;
 type TextField = (typeof TEXT_FIELDS)[number];
 
@@ -85,7 +85,7 @@ export const parseMechFile = (json: unknown): ParseResult<ParsedMechFile> => run
 
 /** The image names the file refers to (a finished /uploads/ url needs no file). */
 export function mechImageKeys(file: ParsedMechFile): string[] {
-  return imageKeys([file.image, file.icon, file.cardSkillIcon, ...(file.skins ?? []).map((s) => s.image)]);
+  return imageKeys([file.image, ...(file.skins ?? []).map((s) => s.image)]);
 }
 
 export interface ImportContext {
@@ -143,8 +143,6 @@ export function planMechImport(
 
   const images = [
     ["image", "imageUrl"],
-    ["icon", "iconUrl"],
-    ["cardSkillIcon", "cardSkillIconUrl"],
   ] as const;
   for (const [field, key] of images) {
     const found = imageUrl(file[field], urls);

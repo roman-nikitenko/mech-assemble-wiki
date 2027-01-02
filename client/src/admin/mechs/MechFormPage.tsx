@@ -475,23 +475,11 @@ export function MechFormPage() {
           </button>
         </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <ImageUploadField
-            label="Image"
-            value={form.imageUrl ?? null}
-            onChange={(url) => set("imageUrl", url)}
-          />
-          <ImageUploadField
-            label="Icon"
-            value={form.iconUrl ?? null}
-            onChange={(url) => set("iconUrl", url)}
-          />
-          <ImageUploadField
-            label="Card skill icon"
-            value={form.cardSkillIconUrl ?? null}
-            onChange={(url) => set("cardSkillIconUrl", url)}
-          />
-        </div>
+        <ImageUploadField
+          label="Image"
+          value={form.imageUrl ?? null}
+          onChange={(url) => set("imageUrl", url)}
+        />
 
         {form.rank === "S" && (
           <SsViewerUploadField value={form.ssViewerUrl ?? null} onChange={(url) => set("ssViewerUrl", url)} />

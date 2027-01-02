@@ -4,6 +4,7 @@ import { imageSrc, useAircraft, useDeleteAircraft } from "../../api/client";
 import type { Aircraft } from "../../api/types";
 import { LoadingSkeleton } from "../../components/LoadingSkeleton";
 import { ErrorPanel } from "../../components/ErrorPanel";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 export function AdminAircraftPage() {
   const { data, isPending, isError, refetch } = useAircraft();
@@ -38,7 +39,7 @@ export function AdminAircraftPage() {
               </tr>
             </thead>
             <tbody>
-              {data.map((aircraft) => (
+              {sortNewestFirst(data).map((aircraft) => (
                 <tr key={aircraft.id} className="border-t border-edge">
                   <td className="px-4 py-2">
                     {/* A 32px cell — plain imageSrc, no srcSet needed here. */}

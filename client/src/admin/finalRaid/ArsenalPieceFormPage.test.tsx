@@ -7,11 +7,11 @@ import { ArsenalPieceFormPage } from "./ArsenalPieceFormPage";
 import type { ArsenalPiece, ArsenalSet } from "../../api/types";
 
 const sets: ArsenalSet[] = [
-  { id: "s1", name: "Swift Set", iconUrl: null, twoPieceBonus: null, fourPieceBonus: null, sortOrder: 0, pieceCount: 1 },
+  { createdAt: "2026-01-01T00:00:00Z", id: "s1", name: "Swift Set", iconUrl: null, twoPieceBonus: null, fourPieceBonus: null, sortOrder: 0, pieceCount: 1 },
 ];
 
 const setPiece: ArsenalPiece = {
-  id: "p1",
+  createdAt: "2026-01-01T00:00:00Z", id: "p1",
   name: "Swift Belt",
   iconUrl: null,
   slot: "Belt",

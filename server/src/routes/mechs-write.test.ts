@@ -41,10 +41,20 @@ describe("POST /api/mechs", () => {
     const links = await prisma.mechTrait.findMany({ where: { mechId: res.body.id } });
     expect(links).toHaveLength(1);
     expect(links[0].traitId).toBe(trait!.id);
-    // iconUrl isn't in the summary response — verify it landed via the DB.
+    // A mech has ONE picture now: the two retired fields are ignored...
     const stored = await prisma.mech.findUnique({ where: { id: res.body.id } });
-    expect(stored?.iconUrl).toBe("/uploads/colossus-icon.png");
-    expect(stored?.cardSkillIconUrl).toBe("/uploads/colossus-card.png");
+    expect(stored?.iconUrl).toBeNull();
+    expect(stored?.cardSkillIconUrl).toBeNull();
+
+    // ...and saving must not wipe what older mechs still hold in those columns.
+    await prisma.mech.update({ where: { id: res.body.id }, data: { iconUrl: "/uploads/old-icon.png" } });
+    const saved = await request(app)
+      .put(`/api/mechs/${res.body.id}`)
+      .set(ADMIN)
+      .send({ name: "[test:mechs] Iron Colossus", rank: "Standard", traitNames: ["[test:mechs] Piercer"] });
+    expect(saved.status).toBe(200);
+    const after = await prisma.mech.findUnique({ where: { id: res.body.id } });
+    expect(after?.iconUrl).toBe("/uploads/old-icon.png");
   });
 
   it("reuses an existing catalog trait instead of duplicating it", async () => {

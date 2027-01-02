@@ -15,7 +15,6 @@ const weapon: WeaponSummary = {
   tier: "S",
   rankUpPreview: [],
   imageUrl: null,
-  iconUrl: null,
   type: null,
   mech: { id: "m1", name: "Owner Mech" },
   pilot: null,

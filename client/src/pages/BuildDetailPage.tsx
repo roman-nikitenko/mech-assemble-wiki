@@ -67,8 +67,8 @@ export function BuildDetailPage() {
   // A linked skill's corner badge shows its gate partner's icon; map any
   // mech/weapon id in play to its icon.
   const linkedIcons: Record<string, string | null> = {};
-  for (const w of allWeapons) linkedIcons[w.id] = w.iconUrl;
-  if (mech) linkedIcons[mech.id] = mech.iconUrl;
+  for (const w of allWeapons) linkedIcons[w.id] = w.imageUrl;
+  if (mech) linkedIcons[mech.id] = mech.imageUrl;
 
   // Filter LINKED skills by whether their gate partner is in the build: the
   // mech pool is gated by the equipped weapon ids, a weapon's pool by the mech.
@@ -78,8 +78,8 @@ export function BuildDetailPage() {
     ? availableSkills(buildWeapon?.skillNodes ?? [], b.mechId ? [b.mechId] : [])
     : mechPool;
   const subjectArt = isWeaponBuild
-    ? (buildWeapon?.iconUrl ?? buildWeapon?.imageUrl)
-    : mech?.cardSkillIconUrl;
+    ? (buildWeapon?.imageUrl)
+    : mech?.imageUrl;
   // Nodes pre-granted by the subject's quality tier (active from the start).
   const subjectGranted = grantedSkills(subjectSkills, b.quality);
   const subjectPicks = resolvePicks(subjectSkills, b.skillIds, subjectGranted);
@@ -105,7 +105,7 @@ export function BuildDetailPage() {
     ...weaponPicks.flatMap(({ weapon, picks }) =>
       picks
         .filter((s) => s.type === "Core")
-        .map((s) => ({ skill: s, art: weapon.iconUrl ?? weapon.imageUrl }))
+        .map((s) => ({ skill: s, art: weapon.imageUrl }))
     ),
   ];
 
@@ -129,8 +129,17 @@ export function BuildDetailPage() {
         }
       />
       <Link to="/builds" className="text-sm text-ink-dim hover:text-accent">← All builds</Link>
-      <div className="grid grid-cols-1 md:grid-cols-[400px_1fr] gap-4 md:gap-8">
-        <div className="relative mt-3 h-96 overflow-hidden rounded-xl border border-edge bg-surface">
+      {/* A weapon build uses the editor's tall art frame; a mech build the short one. */}
+      <div
+        className={`grid grid-cols-1 items-start gap-4 md:gap-8 ${
+          isWeaponBuild ? "md:grid-cols-[369px_1fr]" : "md:grid-cols-[400px_1fr]"
+        }`}
+      >
+        <div
+          className={`relative mt-3 overflow-hidden rounded-xl border border-edge bg-surface ${
+            isWeaponBuild ? "h-[765px]" : "h-96"
+          }`}
+        >
           {bannerImage && (
             <img src={imageSrc(bannerImage)} alt="" className="absolute inset-0 h-full w-full object-cover" />
           )}
@@ -142,8 +151,8 @@ export function BuildDetailPage() {
                 title={w.name}
                 className={`absolute ${WEAPON_SLOT_POS[i]} h-20 w-20 overflow-hidden rounded-xl border-2 border-accent/70 bg-surface/80 backdrop-blur`}
               >
-                {(w.iconUrl ?? w.imageUrl) ? (
-                  <img src={imageSrc(w.iconUrl ?? w.imageUrl!)} alt={w.name} className="h-full w-full object-cover" />
+                {w.imageUrl ? (
+                  <img src={imageSrc(w.imageUrl!)} alt={w.name} className="h-full w-full object-cover" />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center text-xl font-black text-ink-dim">
                     {w.name.charAt(0)}
@@ -230,7 +239,7 @@ export function BuildDetailPage() {
                 label={`${weapon.name} initial skills`}
                 skills={granted}
                 initial
-                cardImageUrl={weapon.iconUrl ?? weapon.imageUrl}
+                cardImageUrl={weapon.imageUrl}
                 linkedIcons={linkedIcons}
               />
             )}
@@ -238,7 +247,7 @@ export function BuildDetailPage() {
               <SkillFamilyRow
                 label={`${weapon.name} skills`}
                 skills={regular}
-                cardImageUrl={weapon.iconUrl ?? weapon.imageUrl}
+                cardImageUrl={weapon.imageUrl}
                 linkedIcons={linkedIcons}
               />
             )}
@@ -259,7 +268,7 @@ export function BuildDetailPage() {
           <div className="max-w-xl">
             <AwakeningEffectBox
               cores={reachedCores(mech.awakeningLevels, b.awakeningStep)}
-              mechIconUrl={mech.iconUrl}
+              mechIconUrl={mech.imageUrl}
             />
           </div>
         </>

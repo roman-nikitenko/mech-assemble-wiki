@@ -220,6 +220,8 @@ model Type {
   id      String  @id @default(uuid()) @db.Uuid
   name    String  @unique
   iconUrl String? @map("icon_url")
+  // Only for the admin lists, which show the newest first.
+  createdAt DateTime @default(now()) @map("created_at")
 
   mechs   Mech[]
   weapons Weapon[]
@@ -256,6 +258,8 @@ model DroneType {
   id      String  @id @default(uuid()) @db.Uuid
   name    String  @unique
   iconUrl String? @map("icon_url")
+  // Only for the admin lists, which show the newest first.
+  createdAt DateTime @default(now()) @map("created_at")
 
   drones Drone[]
 

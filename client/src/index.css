@@ -3,6 +3,18 @@
    @apply / @utility / theme tokens are available inside it. */
 @import "./custom.css";
 
+/* Tailwind 4 leaves buttons with the arrow cursor; show the hand on everything
+   clickable. In the base layer so a cursor-* class on an element still wins.
+   Disabled controls keep the arrow. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
 /* Local display font (Nasalization, Regular only). Served as woff2 from
    public/fonts/ at a stable, unhashed URL so index.html can <link rel=preload>
    it — that starts the download during initial HTML parse instead of waiting

@@ -91,8 +91,8 @@ export function ModuleFormPage() {
       ? (weapons.data ?? []).map((w) => ({
           value: w.id,
           label: w.name,
-          icon: w.iconUrl ? (
-            <img src={imageSrc(w.iconUrl)} alt="" className="h-5 w-5 rounded-full object-cover" />
+          icon: w.imageUrl ? (
+            <img src={imageSrc(w.imageUrl)} alt="" className="h-5 w-5 rounded-full object-cover" />
           ) : undefined,
         }))
       : (mechs.data ?? []).map((m) => ({

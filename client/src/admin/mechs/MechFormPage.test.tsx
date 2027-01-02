@@ -86,11 +86,12 @@ describe("MechFormPage (create mode)", () => {
     expect(screen.getByText("✓ Saved")).toBeInTheDocument();
   });
 
-  it("shows both Image and Icon upload fields", async () => {
+  it("has a single picture field", async () => {
     renderForm();
     await screen.findByRole("button", { name: "Create mech" });
     expect(screen.getByText("Image")).toBeInTheDocument();
-    expect(screen.getByText("Icon")).toBeInTheDocument();
+    expect(screen.queryByText("Icon")).not.toBeInTheDocument();
+    expect(screen.queryByText("Card skill icon")).not.toBeInTheDocument();
   });
 
   it("adds a linked skill and submits it with its partner weapon", async () => {

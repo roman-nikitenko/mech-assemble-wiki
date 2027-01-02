@@ -18,7 +18,7 @@ export function WeaponOverviewTab({ weapon }: { weapon: WeaponDetail }) {
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <LinkedRow
               to={`/mechs/${weapon.mech.slug ?? weapon.mech.id}`}
-              iconUrl={weapon.mech.iconUrl}
+              iconUrl={weapon.mech.imageUrl}
               name={weapon.mech.name}
               bonus={weapon.mech.specialBonus}
             />

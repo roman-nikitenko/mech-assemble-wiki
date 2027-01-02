@@ -8,6 +8,7 @@ import { RankBadge } from "../../components/RankBadge";
 import { Tabs } from "../../components/Tabs";
 import { AdminTableFilters } from "../AdminTableFilters";
 import { AccessorySetsTab } from "./AccessorySetsTab";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 export function AdminAccessoriesPage() {
   const { data, isPending, isError, refetch } = useAccessories();
@@ -18,7 +19,7 @@ export function AdminAccessoriesPage() {
   const [tier, setTier] = useState("");
   const [tab, setTab] = useState("Accessories");
 
-  const filtered = (data ?? []).filter(
+  const filtered = sortNewestFirst(data ?? []).filter(
     (accessory) =>
       accessory.name.toLowerCase().includes(search.trim().toLowerCase()) &&
       (tier === "" || accessory.tier === tier)

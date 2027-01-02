@@ -23,8 +23,7 @@ const weapon = {
   linkedEffect: null,
   tier: "S",
   rankUpPreview: [],
-  imageUrl: null,
-  iconUrl: "/uploads/blade-icon.png",
+  imageUrl: "/uploads/blade.png",
   type: null,
   mech: null,
   pilot: null,
@@ -52,7 +51,7 @@ describe("NotePreview", () => {
     const mechImg = screen.getByAltText("Iron Colossus");
     expect(mechImg).toHaveAttribute("src", expect.stringContaining("/uploads/colossus.png"));
     const weaponImg = screen.getByAltText("Blade of Dawn");
-    expect(weaponImg).toHaveAttribute("src", expect.stringContaining("/uploads/blade-icon.png"));
+    expect(weaponImg).toHaveAttribute("src", expect.stringContaining("/uploads/blade.png"));
   });
 
   it("renders unknown mentions as dim literal text", () => {

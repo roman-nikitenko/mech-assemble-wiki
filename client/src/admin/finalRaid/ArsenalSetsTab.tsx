@@ -4,6 +4,7 @@ import { imageSrc, useArsenalSets, useDeleteArsenalSet } from "../../api/client"
 import type { ArsenalSet } from "../../api/types";
 import { LoadingSkeleton } from "../../components/LoadingSkeleton";
 import { ErrorPanel } from "../../components/ErrorPanel";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 /** The "Set arsenal" tab of the Final Raid page: every gear set with its
     2-piece and 4-piece bonuses. */
@@ -55,7 +56,7 @@ export function ArsenalSetsTab() {
                   </td>
                 </tr>
               )}
-              {data.map((set) => (
+              {sortNewestFirst(data).map((set) => (
                 <tr key={set.id} className="border-t border-edge align-top">
                   <td className="px-4 py-2">
                     {set.iconUrl ? (
