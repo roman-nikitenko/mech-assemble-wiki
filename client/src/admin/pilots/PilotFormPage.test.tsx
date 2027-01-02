@@ -47,6 +47,12 @@ function renderForm() {
 afterEach(() => vi.restoreAllMocks());
 
 describe("PilotFormPage (create mode)", () => {
+  it("has one picture field, no background", async () => {
+    renderForm();
+    expect(await screen.findByText("Icon")).toBeInTheDocument();
+    expect(screen.queryByText("Background")).not.toBeInTheDocument();
+  });
+
   it("disables submit until a name is typed", async () => {
     renderForm();
     const submit = await screen.findByRole("button", { name: "Create pilot" });

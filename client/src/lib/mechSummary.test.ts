@@ -83,7 +83,6 @@ describe("mechSummary", () => {
         attributes: [],
         exclusiveEffect: "Crit +20%",
         imageUrl: null,
-        iconUrl: null,
       },
     });
     expect(text).toContain("Its unique weapon is the Void Reaver (cleaves swarms).");

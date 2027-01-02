@@ -208,18 +208,11 @@ export function PilotFormPage() {
           </div>
         </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <ImageUploadField
-            label="Icon"
-            value={form.iconUrl ?? null}
-            onChange={(url) => set("iconUrl", url)}
-          />
-          <ImageUploadField
-            label="Background"
-            value={form.backgroundUrl ?? null}
-            onChange={(url) => set("backgroundUrl", url)}
-          />
-        </div>
+        <ImageUploadField
+          label="Icon"
+          value={form.iconUrl ?? null}
+          onChange={(url) => set("iconUrl", url)}
+        />
 
         {mutation.isError && (
           <p className="text-sm text-fire">{(mutation.error as Error).message}</p>

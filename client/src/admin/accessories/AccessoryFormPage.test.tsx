@@ -54,6 +54,13 @@ describe("AccessoryFormPage (create mode)", () => {
     expect(screen.queryByLabelText("Exclusive effect")).not.toBeInTheDocument();
   });
 
+  it("has one picture field, no icon", async () => {
+    renderForm();
+    await screen.findByLabelText("Attribute 1 name");
+    expect(screen.getByText("Image")).toBeInTheDocument();
+    expect(screen.queryByText("Icon")).not.toBeInTheDocument();
+  });
+
   it("S tier: two attribute rows and the mech dropdown appear", async () => {
     renderForm();
     await screen.findByLabelText("Attribute 1 name");

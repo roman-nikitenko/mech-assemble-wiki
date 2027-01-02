@@ -49,9 +49,9 @@ describe("POST /api/accessories", () => {
     expect(res.body.attributes).toHaveLength(2);
     expect(res.body.exclusiveEffect).toBe("Crit hits restore 1% HP");
     expect(res.body.mech.name).toBe("[test:accessories] Full Wearer");
-    // both art slots round-trip
+    // one picture; an icon sent by an old client or file is ignored
     expect(res.body.imageUrl).toBe("/uploads/fake-accessory.png");
-    expect(res.body.iconUrl).toBe("/uploads/fake-accessory-icon.png");
+    expect(res.body.iconUrl).toBeNull();
   });
 
   it("400s on a blank name", async () => {

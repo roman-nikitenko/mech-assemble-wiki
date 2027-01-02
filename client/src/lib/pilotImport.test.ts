@@ -22,6 +22,13 @@ describe("pilot import", () => {
     expect(parsePilotFile(json).ok).toBe(false);
   });
 
+  it("takes the icon and ignores an old background", () => {
+    const parsed = parsePilotFile(file({ icon: "a.png", background: "b.png" }));
+    if (!parsed.ok) throw new Error(parsed.message);
+    expect(parsed.value).not.toHaveProperty("background");
+    expect(EXAMPLE_PILOT_JSON).not.toContain('"background"');
+  });
+
   it("fills text and pads the four level bonuses", () => {
     const p = plan({ unlockBoost: "ATK +10%", relationshipBonus: "r", bonusPerLevel: ["a"] });
     expect(p.patch).toEqual({ name: "Akira", unlockBoost: "ATK +10%", relationshipBonus: "r" });

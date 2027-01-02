@@ -21,7 +21,7 @@ export function OverviewTab({ mech }: { mech: MechDetail }) {
             )}
             {mech.accessory && (
               <LinkedRow
-                iconUrl={mech.accessory.iconUrl}
+                iconUrl={mech.accessory.imageUrl}
                 name={mech.accessory.name}
                 bonus={mech.accessory.exclusiveEffect}
               >

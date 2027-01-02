@@ -171,9 +171,8 @@ export function AccessorySetsTab() {
           {set.accessories.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-3">
               {set.accessories.map((a) => {
-                const art = a.iconUrl ?? a.imageUrl;
                 return (
-                  <PieceTile key={a.id} piece={a} setName={set.name} art={art} />
+                  <PieceTile key={a.id} piece={a} setName={set.name} art={a.imageUrl} />
                 );
               })}
             </ul>

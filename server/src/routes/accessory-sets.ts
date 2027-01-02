@@ -26,7 +26,6 @@ const SET_INCLUDE = {
             id: true,
             name: true,
             tier: true,
-            iconUrl: true,
             imageUrl: true,
             attributes: true,
           },

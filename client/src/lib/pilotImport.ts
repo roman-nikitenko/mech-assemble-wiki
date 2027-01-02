@@ -10,7 +10,7 @@ import {
 export const PILOT_FORMAT = "mech-assemble-pilot";
 const LEVELS = 4;
 
-const TEXT_FIELDS = ["unlockBoost", "relationshipBonus", "mech", "weapon", "icon", "background"] as const;
+const TEXT_FIELDS = ["unlockBoost", "relationshipBonus", "mech", "weapon", "icon"] as const;
 type TextField = (typeof TEXT_FIELDS)[number];
 
 export type ParsedPilotFile = { name: string } & Partial<Record<TextField, string>> & { bonusPerLevel?: string[] };
@@ -33,7 +33,7 @@ function parse(json: unknown): ParsedPilotFile {
 
 export const parsePilotFile = (json: unknown): ParseResult<ParsedPilotFile> => runParser(() => parse(json));
 
-export const pilotImageKeys = (file: ParsedPilotFile) => imageKeys([file.icon, file.background]);
+export const pilotImageKeys = (file: ParsedPilotFile) => imageKeys([file.icon]);
 
 export interface PilotImportContext {
   /** S-tier mechs only — the others cannot carry a pilot. */
@@ -70,8 +70,6 @@ export function planPilotImport(
 
   const icon = imageUrl(file.icon, urls);
   if (icon) patch.iconUrl = icon;
-  const background = imageUrl(file.background, urls);
-  if (background) patch.backgroundUrl = background;
 
   const plan: PilotImportPlan = { patch, tierSkills: [], warnings };
   if (file.bonusPerLevel) plan.bonuses = pad(file.bonusPerLevel, LEVELS);
@@ -85,6 +83,5 @@ export const EXAMPLE_PILOT_JSON = `{
   "relationshipBonus": "Every 80 attacks, throw 5 large Shurikens around",
   "bonusPerLevel": ["DMG +30%", "Trigger frequency increased"],
   "mech": "Shadow Warrior",
-  "icon": "akira-icon.png",
-  "background": "akira-full.png"
+  "icon": "akira-icon.png"
 }`;

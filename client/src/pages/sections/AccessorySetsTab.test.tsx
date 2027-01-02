@@ -10,13 +10,13 @@ const sets = [
     id: "s1", name: "Abyssal Regalia", bonus: "ATK +10% when all three are equipped", sortOrder: 0,
     accessories: [
       {
-        id: "a1", name: "Abyssal Gauntlet", tier: "S", iconUrl: null, imageUrl: null,
+        id: "a1", name: "Abyssal Gauntlet", tier: "S", imageUrl: null,
         attributes: [
           { name: "DEF", value: "15%" },
           { name: "DEF", value: "450" },
         ],
       },
-      { id: "a2", name: "Shadow Mask", tier: "S", iconUrl: null, imageUrl: null, attributes: [] },
+      { id: "a2", name: "Shadow Mask", tier: "S", imageUrl: null, attributes: [] },
     ],
   },
 ];
@@ -75,7 +75,7 @@ describe("public AccessorySetsTab", () => {
       {
         ...sets[0],
         accessories: [
-          { id: "a3", name: "Armor Belt", tier: "Standard", iconUrl: null, imageUrl: null, attributes: [] },
+          { id: "a3", name: "Armor Belt", tier: "Standard", imageUrl: null, attributes: [] },
         ],
       },
     ]);
