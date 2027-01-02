@@ -3,22 +3,26 @@ import { useAuth } from "../auth/useAuth";
 import mainBg from "../assets/main-bg.png";
 import logo from "../assets/wiki-logo-3.webp";
 import { CalendarPopup } from "../components/CalendarPopup";
+import newMark from "../assets/new-mark.png";
+import { useSectionNews } from "../lib/useSectionNews";
 
 const TABS = [
-  { to: "/", label: "Mechs" },
+  { to: "/", label: "Mechs", section: "mechs" },
   { to: "/builds", label: "Builds" },
-  { to: "/weapons", label: "Weapons" },
-  { to: "/accessories", label: "Accessories" },
-  { to: "/pilots", label: "Pilots" },
-  { to: "/drones", label: "Drones" },
-  { to: "/aircraft", label: "Aircraft" },
-  { to: "/final-raid", label: "Final Raid" },
-  { to: "/modules", label: "Attack Module" },
-  { to: "/chips", label: "Chips" },
-  { to: "/calendar", label: "Calendar" },
+  { to: "/weapons", label: "Weapons", section: "weapons" },
+  { to: "/accessories", label: "Accessories", section: "accessories" },
+  { to: "/pilots", label: "Pilots", section: "pilots" },
+  { to: "/drones", label: "Drones", section: "drones" },
+  { to: "/aircraft", label: "Aircraft", section: "aircraft" },
+  { to: "/final-raid", label: "Final Raid", section: "finalRaid" },
+  { to: "/modules", label: "Attack Module", section: "modules" },
+  { to: "/chips", label: "Chips", section: "chips" },
+  { to: "/calendar", label: "Calendar", section: "calendar" },
   { to: "/feedback", label: "Feedback" },
 ];
 
+// `section` names the tab's key in GET /api/latest; tabs without one never
+// get the "something new" mark.
 const buttonStyles = 'border rounded-lg border-accent px-2 py-1';
 
 function UserIcon({ className }: { className?: string }) {
@@ -35,6 +39,7 @@ export function PublicLayout() {
 
   const isActive = (to: string) =>
     to === "/" ? pathname === "/" || pathname.startsWith("/mechs") : pathname.startsWith(to);
+  const hasNews = useSectionNews(TABS.find((tab) => isActive(tab.to))?.section);
 
   return (
     <div className="flex relative min-h-screen flex-col">
@@ -99,13 +104,14 @@ export function PublicLayout() {
               key={tab.to}
               to={tab.to}
               aria-current={isActive(tab.to) ? "page" : undefined}
-              className={`flex min-h-11 items-center whitespace-nowrap px-4 text-sm font-semibold transition-colors ${
+              className={`relative flex min-h-11 items-center whitespace-nowrap px-4 text-sm font-semibold transition-colors ${
                 isActive(tab.to)
                   ? "border-b-2 border-accent text-accent"
                   : "text-ink-dim hover:text-ink"
               }`}
             >
               {tab.label}
+              {hasNews(tab.section) && <img src={newMark} alt="new items" className="absolute right-0.5 top-1 h-3 w-3" />}
             </Link>
           ))}
         </nav>
