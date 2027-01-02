@@ -132,10 +132,10 @@ export function AccessoriesPage() {
                     title={a.mech.name}
                     className="shrink-0 transition hover:brightness-110"
                   >
-                    {a.mech.iconUrl ? (
+                    {a.mech.imageUrl ? (
                       <img
-                        src={imageSrc(a.mech.iconUrl)}
-                        srcSet={srcSet(a.mech.iconUrl)}
+                        src={imageSrc(a.mech.imageUrl)}
+                        srcSet={srcSet(a.mech.imageUrl)}
                         sizes="40px"
                         alt={a.mech.name}
                         loading="lazy"

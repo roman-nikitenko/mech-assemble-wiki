@@ -84,8 +84,6 @@ const awakeningFixture: AwakeningLevel[] = [
 // Four skills exercising every gate: two free ones, a child, a level-3.
 const detail: MechDetail = {
   ...summary,
-  iconUrl: null,
-  cardSkillIconUrl: null,
   ssViewerUrl: null,
   specialBonus: null,
   lore: null,
@@ -112,10 +110,10 @@ const detail: MechDetail = {
   ],
 };
 
-const fireType: GameType = { id: "t1", name: "Fire", iconUrl: null };
+const fireType: GameType = { createdAt: "2026-01-01T00:00:00Z", id: "t1", name: "Fire", iconUrl: null };
 
 const moduleQualityFixture: ModuleQuality = {
-  id: "mq1",
+  createdAt: "2026-01-01T00:00:00Z", id: "mq1",
   name: "Blue",
   iconUrl: null,
   hp: "100",
@@ -127,7 +125,7 @@ const moduleQualityFixture: ModuleQuality = {
 };
 
 const moduleFixture: ModuleSummary = {
-  id: "mod1",
+  createdAt: "2026-01-01T00:00:00Z", id: "mod1",
   name: "Ion Reactor",
   iconUrl: null,
   effect2Target: "Mech",
@@ -138,9 +136,9 @@ const moduleFixture: ModuleSummary = {
 // The three drone types the 6 slots are bound to, plus one drone per slot
 // group (Battle has two so the "already picked disappears" rule is testable).
 const droneTypesFixture: DroneType[] = [
-  { id: "dt1", name: "Battle", iconUrl: null },
-  { id: "dt2", name: "Bombardment", iconUrl: null },
-  { id: "dt3", name: "Support", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "dt1", name: "Battle", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "dt2", name: "Bombardment", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "dt3", name: "Support", iconUrl: null },
 ];
 
 const droneFixture = (over: Partial<Drone>): Drone => ({
@@ -207,7 +205,6 @@ const weaponFixture = (over: Partial<WeaponSummary>): WeaponSummary => ({
   tier: "S",
   rankUpPreview: [],
   imageUrl: null,
-  iconUrl: null,
   type: null,
   mech: null,
   pilot: null,
@@ -306,6 +303,19 @@ function renderEditor(path = "/profile/builds/new") {
   );
 }
 
+const chooseKind = async (kind: "Mech" | "Weapon") =>
+  userEvent.click(await screen.findByRole("button", { name: kind }));
+
+async function pickMech() {
+  await chooseKind("Mech");
+  await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+}
+
+async function pickWeapon() {
+  await chooseKind("Weapon");
+  await userEvent.click(await screen.findByRole("button", { name: /Blade of Dawn/ }));
+}
+
 beforeEach(() => {
   authState.loggedIn = true;
   meNickname = "Tester";
@@ -328,9 +338,29 @@ describe("BuildEditorPage (new build)", () => {
     expect(await screen.findByText("profile list")).toBeInTheDocument();
   });
 
+  it("first asks what the build is about, listing nothing yet", async () => {
+    renderEditor();
+    expect(await screen.findByRole("button", { name: "Mech" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Weapon" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Iron Colossus/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Blade of Dawn/ })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["Mech", /Iron Colossus/, /Blade of Dawn/],
+    ["Weapon", /Blade of Dawn/, /Iron Colossus/],
+  ] as const)("lists only its own kind after %s, and can go back", async (kind, shown, hidden) => {
+    renderEditor();
+    await chooseKind(kind);
+    expect(await screen.findByRole("button", { name: shown })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: hidden })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "← Mech or weapon" }));
+    expect(screen.getByRole("button", { name: "Mech" })).toBeInTheDocument();
+  });
+
   it("shows a mech linked skill only after its partner weapon is equipped", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     // Hidden until the gate partner (w2 = Thunder Pike) is equipped.
     expect(screen.queryByRole("button", { name: /Frost Synergy/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Thunder Pike" }));
@@ -339,7 +369,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("pre-grants a node once the mech quality reaches its tier, unlocking its child", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     // At Blue (default), Icicle is locked — its parent Freeze isn't taken.
     expect(screen.getByRole("button", { name: /Icicle/ })).toBeDisabled();
     // Raise the mech quality to Gold → Freeze is pre-granted → Icicle unlocks.
@@ -350,7 +380,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("starts with the mech picker, then shows 8 slots and the skill palette", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     expect(await screen.findByText("Slot 1")).toBeInTheDocument();
     expect(screen.getByText("Slot 8")).toBeInTheDocument();
     // palette states: Zap free, Zap II needs parent, Overdrive needs 3 picks
@@ -365,7 +395,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("picking a skill fills slot 1 and unlocks its child; second click un-picks", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await userEvent.click(await screen.findByRole("button", { name: /^Zap Bolt/ }));
     // the filled slot is a remove button now
     expect(screen.getByRole("button", { name: "Remove Zap from the build" })).toBeInTheDocument();
@@ -379,7 +409,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("saves a named build through the API and navigates back", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await userEvent.click(await screen.findByRole("button", { name: /^Zap Bolt/ }));
     const save = screen.getByRole("button", { name: "Save build" });
     expect(save).toBeDisabled(); // no name yet
@@ -397,7 +427,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("removing a parent pops its picked child out with a note", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await userEvent.click(await screen.findByRole("button", { name: /^Zap Bolt/ }));
     await userEvent.click(screen.getByRole("button", { name: /Zap II/ }));
     await userEvent.click(screen.getByRole("button", { name: "Remove Zap from the build" }));
@@ -407,7 +437,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("a level-3 skill unlocks once 3 picks exist", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await userEvent.click(await screen.findByRole("button", { name: /^Zap Bolt/ }));
     await userEvent.click(screen.getByRole("button", { name: /Zap II/ }));
     expect(screen.getByRole("button", { name: /Overdrive/ })).toBeDisabled(); // 2 picks < 3
@@ -417,7 +447,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("equips a weapon into a corner square; second click (card or square) removes it", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     expect(screen.getByLabelText("Empty weapon slot 1")).toBeInTheDocument();
     await userEvent.click(await screen.findByRole("button", { name: /Blade of Dawn/ }));
     expect(
@@ -438,7 +468,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("a picked Core skill fills a Core slot, not one of the 8", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     expect(await screen.findByText("Core slot 1")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Core skill Core power/ }));
     expect(
@@ -452,7 +482,7 @@ describe("BuildEditorPage (new build)", () => {
   // them to every mech's pool.
   it("offers the universal cores for a mech and saves a picked one", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await userEvent.click(await screen.findByRole("button", { name: /Core skill Mech DMG \+150%/ }));
     for (const other of ["Speed \\+50%, size decrease", "HP \\+50%, size increase", "EXP \\+30%"]) {
       expect(screen.getByRole("button", { name: new RegExp(`Core skill ${other}`) })).toBeInTheDocument();
@@ -466,14 +496,14 @@ describe("BuildEditorPage (new build)", () => {
 
   it("does not offer the universal cores in a weapon-only build", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Blade of Dawn/ }));
+    await pickWeapon();
     await screen.findByText("Slash");
     expect(screen.queryByRole("button", { name: /Mech DMG \+150%/ })).not.toBeInTheDocument();
   });
 
   it("weapon-only build hides the weapon's linked skills (no mech to pair)", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Blade of Dawn/ }));
+    await pickWeapon();
     await screen.findByRole("button", { name: /Blade of Dawn skills/ });
     // The ordinary Slash skill shows; the linked Combo Strike (needs mech m2)
     // must NOT appear in a weapon-only build.
@@ -481,10 +511,9 @@ describe("BuildEditorPage (new build)", () => {
     expect(screen.queryByRole("button", { name: /Combo Strike/ })).not.toBeInTheDocument();
   });
 
-  it("creates a weapon-only build from the picker's weapon section", async () => {
+  it("creates a weapon-only build from the weapon list", async () => {
     renderEditor();
-    // the picker offers weapons below the mechs
-    await userEvent.click(await screen.findByRole("button", { name: /Blade of Dawn/ }));
+    await pickWeapon();
     // weapon board: its skills block is open; no strip, no corner squares
     expect(await screen.findByRole("button", { name: /Blade of Dawn skills/ })).toHaveAttribute(
       "aria-expanded",
@@ -508,7 +537,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("each equipped weapon gets its own expandable skills block", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     // no weapon block before equipping
     expect(screen.queryByRole("button", { name: /Blade of Dawn skills/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Blade of Dawn" }));
@@ -529,13 +558,13 @@ describe("BuildEditorPage (new build)", () => {
     renderEditor();
     // The module section lives in the shared meta form, which only mounts
     // once a subject (mech or weapon) has been picked past step 1.
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     expect(await screen.findByRole("heading", { name: "Attack Module" })).toBeInTheDocument();
   });
 
   it("shows six drone slots: two each for Battle, Bombardment and Support", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     expect(await screen.findByRole("heading", { name: "Drones" })).toBeInTheDocument();
     const slots = screen.getAllByRole("button", { name: /^Add a .* drone to slot/ });
     expect(slots).toHaveLength(6);
@@ -547,7 +576,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("a slot's picker lists only drones of that slot's type", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await userEvent.click(await screen.findByRole("button", { name: "Add a Battle drone to slot 1" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "Buzz" })).toBeInTheDocument();
@@ -560,7 +589,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("a drone picked in one slot disappears from the other slot's picker", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await userEvent.click(await screen.findByRole("button", { name: "Add a Battle drone to slot 1" }));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buzz" }));
     // Picking closes the dialog and fills the square.
@@ -575,7 +604,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("a filled slot's own drone still shows in its own picker", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await userEvent.click(await screen.findByRole("button", { name: "Add a Battle drone to slot 1" }));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buzz" }));
     // Re-opening the same square must not hide what's already equipped there —
@@ -588,7 +617,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("clearing a slot frees the drone for another slot again", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await userEvent.click(await screen.findByRole("button", { name: "Add a Battle drone to slot 1" }));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buzz" }));
     await userEvent.click(screen.getByRole("button", { name: "Remove Buzz from slot 1" }));
@@ -599,7 +628,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("saves the picked drone and its quality under its slot index", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await userEvent.click(await screen.findByRole("button", { name: "Add a Battle drone to slot 1" }));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Buzz" }));
     // Drone quality has its own named ladder (Crude…Divine), stored as the
@@ -617,7 +646,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("offers the mech's awakening track and shows what the chosen step unlocked", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     // Nothing is shown until a step is chosen.
     const select = await screen.findByRole("button", { name: "Mech awakening" });
     expect(screen.queryByRole("region", { name: "Awakening Effect" })).not.toBeInTheDocument();
@@ -646,7 +675,7 @@ describe("BuildEditorPage (new build)", () => {
   // silently carrying over.
   it("clears the awakening step when the mech is changed", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await userEvent.click(await screen.findByRole("button", { name: "Mech awakening" }));
     await userEvent.click(screen.getByRole("option", { name: "2-2" }));
     expect(screen.getByRole("region", { name: "Awakening Effect" })).toBeInTheDocument();
@@ -665,7 +694,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("saves no awakening step when none was chosen", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await screen.findByRole("button", { name: "Mech awakening" });
     await userEvent.type(screen.getByLabelText("Build name *"), "Plain rush");
     await userEvent.click(screen.getByRole("button", { name: "Save build" }));
@@ -702,7 +731,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("offers two aircraft slots, each with its own five reset rows", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     // Both slots exist up front; a third does not.
     expect(await screen.findByRole("button", { name: "Add aircraft 1" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add aircraft 2" })).toBeInTheDocument();
@@ -718,7 +747,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("hides an aircraft equipped in one slot from the other's picker", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await equipAircraft(1, "Sky Fang");
 
     await userEvent.click(screen.getByRole("button", { name: "Add aircraft 2" }));
@@ -729,7 +758,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("shows the exact band for SS and marks the middle grades approximate", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await equipAircraft(1);
     await userEvent.click(screen.getByRole("button", { name: "Reset effect 1 attribute" }));
     await userEvent.click(screen.getByRole("option", { name: "Thunder DMG" }));
@@ -746,7 +775,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("hides an attribute picked in one row from the others, but not from its own", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await equipAircraft(1);
     await userEvent.click(screen.getByRole("button", { name: "Reset effect 1 attribute" }));
     await userEvent.click(screen.getByRole("option", { name: "Thunder DMG" }));
@@ -763,7 +792,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("filters the attribute list from the search box", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await equipAircraft(1);
     await userEvent.click(screen.getByRole("button", { name: "Reset effect 1 attribute" }));
     // Opening a searchable Dropdown swaps the trigger for an input carrying the
@@ -775,7 +804,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("saves both aircraft, their colour qualities and their own rolls", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await equipAircraft(1, "Sky Fang");
     await equipAircraft(2, "Nimbus");
 
@@ -807,7 +836,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("swapping to a different aircraft starts its rolls from empty", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await equipAircraft(1, "Sky Fang");
     await userEvent.click(screen.getByRole("button", { name: "Reset effect 1 attribute" }));
     await userEvent.click(screen.getByRole("option", { name: "Thunder DMG" }));
@@ -829,7 +858,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("clearing an aircraft drops its rolls", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await equipAircraft(1);
     await userEvent.click(screen.getByRole("button", { name: "Reset effect 1 attribute" }));
     await userEvent.click(screen.getByRole("option", { name: "Thunder DMG" }));
@@ -871,7 +900,7 @@ describe("BuildEditorPage (new build)", () => {
 
   it("filters the weapon strip by name and tier", async () => {
     renderEditor();
-    await userEvent.click(await screen.findByRole("button", { name: /Iron Colossus/ }));
+    await pickMech();
     await screen.findByRole("button", { name: /Blade of Dawn/ });
     await userEvent.type(screen.getByLabelText("Filter weapons by name"), "Thunder");
     expect(screen.queryByRole("button", { name: /Blade of Dawn/ })).not.toBeInTheDocument();

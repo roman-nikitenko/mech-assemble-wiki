@@ -3,6 +3,7 @@ import { uploadImage } from "../api/client";
 import { imageKey } from "../lib/eventsImport";
 import { count, type ParseResult } from "../lib/kitImport";
 import { ExampleJson } from "./ExampleJson";
+import { FileDropField } from "./FileDropField";
 import { readText } from "./readText";
 
 interface FileSummary {
@@ -54,9 +55,7 @@ export function ImportKitDialog<F extends FileSummary, P extends { tierSkills: s
   const preview = file && ready ? plan(file) : null;
   const busy = progress !== "";
 
-  async function chooseJson(e: React.ChangeEvent<HTMLInputElement>) {
-    const chosen = e.target.files?.[0];
-    if (!chosen) return;
+  async function chooseJson([chosen]: File[]) {
     setUploadError("");
     try {
       setParsed(parse(JSON.parse(await readText(chosen))));
@@ -92,18 +91,20 @@ export function ImportKitDialog<F extends FileSummary, P extends { tierSkills: s
 
         <ExampleJson example={example} hint={hint} />
 
-        <label className="mt-4 block text-sm font-semibold" htmlFor="import-json">{kind[0].toUpperCase() + kind.slice(1)} JSON file</label>
-        <input id="import-json" type="file" accept=".json,application/json" onChange={chooseJson} disabled={busy} className="mt-1 block w-full text-sm" />
-
-        <label className="mt-3 block text-sm font-semibold" htmlFor="import-images">Image files</label>
-        <input
-          id="import-images" type="file" accept="image/*" multiple disabled={busy}
-          onChange={(e) => setImages([...(e.target.files ?? [])])}
-          className="mt-1 block w-full text-sm"
+        <FileDropField
+          label={`${kind[0].toUpperCase() + kind.slice(1)} JSON file`}
+          kind="json"
+          disabled={busy}
+          onFiles={chooseJson}
         />
-        <p className="mt-1 text-xs text-ink-dim">
-          Optional, matched by file name. They are uploaded to the media library when you fill the form.
-        </p>
+        <FileDropField
+          label="Image files"
+          kind="image"
+          multiple
+          disabled={busy}
+          hint="Optional, matched by file name. They are uploaded to the media library when you fill the form."
+          onFiles={setImages}
+        />
 
         {parsed && !parsed.ok && <p role="alert" className="mt-3 text-sm text-fire">{parsed.message}</p>}
 

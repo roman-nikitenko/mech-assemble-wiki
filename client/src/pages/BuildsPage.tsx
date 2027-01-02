@@ -7,6 +7,7 @@ import { AuthorTag } from "../profile/AuthorTag";
 import { noteExcerpt } from "../profile/noteMarkup";
 import { formatDate } from "../lib/date";
 import { ShareButton } from "../profile/ShareButton";
+import { NewBuildButton } from "../profile/NewBuildButton";
 import { Seo } from "../components/Seo";
 
 /** Public community build feed. Shows all builds posted by any user. */
@@ -30,7 +31,10 @@ export function BuildsPage() {
         description="Community-made mech builds for Mech Assemble: Zombie Swarm — skills, weapons, and setups shared by other players."
         path="/builds"
       />
-      <h1 className="text-xl font-bold">Builds</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-bold">Builds</h1>
+        <NewBuildButton />
+      </div>
       <p className="mb-4 mt-1 text-xs text-ink-dim">
         Community builds — post your own from{" "}
         <Link to="/profile" className="text-accent underline">
@@ -49,7 +53,7 @@ export function BuildsPage() {
           {builds.map((b) => {
             const mech = b.mechId ? mechById.get(b.mechId) : undefined;
             const weapon = b.weaponId ? weaponById.get(b.weaponId) : undefined;
-            const image = mech?.imageUrl ?? weapon?.iconUrl ?? weapon?.imageUrl;
+            const image = mech?.imageUrl ?? weapon?.imageUrl;
             const excerpt = noteExcerpt(b.description);
             const isOwn = !!me.data && b.author.nickname === me.data.nickname;
             return (

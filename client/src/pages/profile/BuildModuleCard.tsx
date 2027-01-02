@@ -76,8 +76,8 @@ export function BuildModuleCard({
         const entity = entityOf(b);
         return (
           <li key={slot} className="flex p-1 items-center relative gap-2 text-sm border border-edge bg-surface-2">
-            {entity?.iconUrl && (
-              <img src={imageSrc(entity.iconUrl)} alt="" className="h-8 w-8 rounded-full object-cover" />
+            {entity?.imageUrl && (
+              <img src={imageSrc(entity.imageUrl)} alt="" className="h-8 w-8 rounded-full object-cover" />
             )}
             <span className="font-semibold">{b.effectText}</span>
           </li>
@@ -197,8 +197,8 @@ export function BuildModuleCard({
                               onClick={() => set(slot === 2 ? { effect2: on ? null : entity?.id ?? null } : { effect3: on ? null : entity?.id ?? null })}
                               className={`flex p-1 w-full cursor-pointer items-center relative gap-2 text-sm border border-edge bg-surface-2 ${on ? "bg-accent/15 ring-1 ring-accent" : "hover:bg-surface-2"}`}
                             >
-                              {entity && "iconUrl" in entity && entity.iconUrl && (
-                                <img src={imageSrc(entity.iconUrl)} alt="" className="h-10 w-10 rounded-full object-cover" />
+                              {entity?.imageUrl && (
+                                <img src={imageSrc(entity.imageUrl)} alt="" className="h-10 w-10 rounded-full object-cover" />
                               )}
                               <span className="font-semibold">{b.effectText}</span>
                             </button>

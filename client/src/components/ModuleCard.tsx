@@ -95,8 +95,8 @@ export function ModuleCard({
                     const entity = b.mech ?? b.weapon;
                     return (
                       <li key={b.id} className="flex p-1 items-center relative gap-2 text-sm border border-edge bg-surface-2">
-                        {entity?.iconUrl && (
-                          <img src={imageSrc(entity.iconUrl)} alt={entity.name} className="h-10 w-10 object-cover" />
+                        {entity?.imageUrl && (
+                          <img src={imageSrc(entity.imageUrl)} alt={entity.name} className="h-10 w-10 object-cover" />
                         )}
                         <span className="text-ink-dim font-semibold">{b.effectText}</span>
                       </li>

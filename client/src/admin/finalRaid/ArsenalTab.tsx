@@ -6,6 +6,7 @@ import { LoadingSkeleton } from "../../components/LoadingSkeleton";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { ARSENAL_SLOTS } from "../../lib/arsenalSlots";
 import { ArsenalQualityRange } from "../../components/ArsenalQualityLabel";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 // The "Set" filter holds either one of these two words or a specific set id.
 // Set ids are UUIDs, so they can never collide with "normal" / "any-set".
@@ -33,7 +34,7 @@ export function ArsenalTab() {
   const [slot, setSlot] = useState<ArsenalSlot | "">("");
   const [setFilter, setSetFilter] = useState("");
 
-  const filtered = (data ?? []).filter(
+  const filtered = sortNewestFirst(data ?? []).filter(
     (piece) =>
       piece.name.toLowerCase().includes(search.trim().toLowerCase()) &&
       (slot === "" || piece.slot === slot) &&

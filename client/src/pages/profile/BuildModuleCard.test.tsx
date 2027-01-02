@@ -5,17 +5,17 @@ import { BuildModuleCard } from "./BuildModuleCard";
 import type { GameType, ModuleQuality, ModuleSelection, ModuleSummary } from "../../api/types";
 
 const types: GameType[] = [
-  { id: "t-ice", name: "Ice", iconUrl: null },
-  { id: "t-fire", name: "Fire", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "t-ice", name: "Ice", iconUrl: null },
+  { createdAt: "2026-01-01T00:00:00Z", id: "t-fire", name: "Fire", iconUrl: null },
 ];
 const qualities: ModuleQuality[] = [
-  { id: "qGold", name: "Gold", iconUrl: null, hp: "22.00k", atk: "4400", def: "2200", effect1Value: "+30%", effectCount: 2, sortOrder: 5 },
-  { id: "qMythic", name: "Mythic", iconUrl: null, hp: "54.00k", atk: "10.80k", def: "5400", effect1Value: "+50%", effectCount: 3, sortOrder: 6 },
+  { createdAt: "2026-01-01T00:00:00Z", id: "qGold", name: "Gold", iconUrl: null, hp: "22.00k", atk: "4400", def: "2200", effect1Value: "+30%", effectCount: 2, sortOrder: 5 },
+  { createdAt: "2026-01-01T00:00:00Z", id: "qMythic", name: "Mythic", iconUrl: null, hp: "54.00k", atk: "10.80k", def: "5400", effect1Value: "+50%", effectCount: 3, sortOrder: 6 },
 ];
 const module: ModuleSummary = {
-  id: "m1", name: "Ammo Chain", iconUrl: null, effect2Target: "Weapon", effect3Target: "Weapon",
+  createdAt: "2026-01-01T00:00:00Z", id: "m1", name: "Ammo Chain", iconUrl: null, effect2Target: "Weapon", effect3Target: "Weapon",
   bonuses: [
-    { id: "b1", slot: 2, effectText: "reload -0.5s", sortOrder: 0, mech: null, weapon: { id: "w9", slug: null, name: "Rail Gun", iconUrl: null } },
+    { id: "b1", slot: 2, effectText: "reload -0.5s", sortOrder: 0, mech: null, weapon: { id: "w9", slug: null, name: "Rail Gun", imageUrl: null } },
   ],
 };
 const goldSel: ModuleSelection = { quality: "Gold", effect1: null, effect2: null, effect3: null };

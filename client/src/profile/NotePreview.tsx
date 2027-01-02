@@ -26,7 +26,7 @@ function Mention({
   if (!mech && !weapon) return <span className="text-ink-dim">#[{name}]</span>;
 
   const displayName = mech?.name ?? weapon!.name;
-  const image = mech ? mech.imageUrl : (weapon!.iconUrl ?? weapon!.imageUrl);
+  const image = mech ? mech.imageUrl : (weapon!.imageUrl);
   return (
     <span
       className={`group relative cursor-help font-semibold ${mech ? "text-thunder" : "text-accent"}`}

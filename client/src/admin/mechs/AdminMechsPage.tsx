@@ -7,6 +7,7 @@ import { ErrorPanel } from "../../components/ErrorPanel";
 import { TypeBadge } from "../../components/TypeBadge";
 import { RankBadge } from "../../components/RankBadge";
 import { AdminTableFilters } from "../AdminTableFilters";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 export function AdminMechsPage() {
   const { data, isPending, isError, refetch } = useMechs({});
@@ -18,7 +19,7 @@ export function AdminMechsPage() {
   const [typeId, setTypeId] = useState("");
   const [rank, setRank] = useState("");
 
-  const filtered = (data ?? []).filter(
+  const filtered = sortNewestFirst(data ?? []).filter(
     (mech) =>
       mech.name.toLowerCase().includes(search.trim().toLowerCase()) &&
       (typeId === "" || mech.type?.id === typeId) &&

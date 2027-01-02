@@ -12,8 +12,6 @@ const base: MechDetail = {
   type: null,
   rank: "Standard",
   imageUrl: null,
-  iconUrl: null,
-  cardSkillIconUrl: null,
   ssViewerUrl: null,
   specialBonus: null,
   lore: null,
@@ -35,7 +33,7 @@ describe("mechSummary", () => {
       ...base,
       epithet: "Shadow Hunter",
       rank: "S",
-      type: { id: "t1", name: "Physical", iconUrl: null },
+      type: { createdAt: "2026-01-01T00:00:00Z", id: "t1", name: "Physical", iconUrl: null },
       specialBonus: "ATK +10%",
       pilot: { id: "p1", name: "Akira", iconUrl: null, relationshipBonus: null },
       traits: [
@@ -71,7 +69,6 @@ describe("mechSummary", () => {
         tier: "S",
         rankUpPreview: [],
         imageUrl: null,
-        iconUrl: null,
         type: null,
         upgrades: [],
         weaponSkins: [],
@@ -86,7 +83,6 @@ describe("mechSummary", () => {
         attributes: [],
         exclusiveEffect: "Crit +20%",
         imageUrl: null,
-        iconUrl: null,
       },
     });
     expect(text).toContain("Its unique weapon is the Void Reaver (cleaves swarms).");

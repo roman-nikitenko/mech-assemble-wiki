@@ -10,6 +10,7 @@ import type { AccessorySet, AccessorySetPiece } from "../../api/types";
 import { Dropdown } from "../../components/Dropdown";
 import { LoadingSkeleton } from "../../components/LoadingSkeleton";
 import { ErrorPanel } from "../../components/ErrorPanel";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 /** A set being edited. `id` is null for a block the admin just added and has
     not saved — those exist only in this component until Save is pressed, so an
@@ -269,7 +270,7 @@ export function AccessorySetsTab() {
       }
       // Any server rows nobody local matched (first load, or another admin's
       // new set) get appended as drafts of their own.
-      for (const s of remaining.values()) merged.push(draftFrom(s));
+      for (const s of sortNewestFirst([...remaining.values()])) merged.push(draftFrom(s));
       return merged;
     });
   }, [sets.data]);
@@ -285,7 +286,6 @@ export function AccessorySetsTab() {
     id: a.id,
     name: a.name,
     tier: a.tier,
-    iconUrl: a.iconUrl,
     imageUrl: a.imageUrl,
     // Carried so the shape matches what the sets API returns; the admin
     // editor itself never renders attributes.

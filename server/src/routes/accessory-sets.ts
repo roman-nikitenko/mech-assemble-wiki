@@ -26,7 +26,6 @@ const SET_INCLUDE = {
             id: true,
             name: true,
             tier: true,
-            iconUrl: true,
             imageUrl: true,
             attributes: true,
           },
@@ -46,6 +45,7 @@ function formatSet(row: SetRow) {
     name: row.name,
     bonus: row.bonus,
     sortOrder: row.sortOrder,
+    createdAt: row.createdAt,
     accessories: row.members.map((m) => m.accessory),
   };
 }

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { FileDropField } from "../FileDropField";
 import { useQueryClient } from "@tanstack/react-query";
 import { saveEventAssets, uploadImage, useEventAssets, useImportEvents } from "../../api/client";
 import type { CalendarEvent } from "../../api/types";
@@ -56,9 +57,7 @@ export function ImportEventsDialog({ existing, onClose }: { existing: CalendarEv
   const willUpdate = parsed?.error ? [] : (parsed?.events ?? []).filter((e) => isUpdate(e.gameId));
   const willCreate = parsed?.error ? [] : (parsed?.events ?? []).filter((e) => !isUpdate(e.gameId));
 
-  async function chooseJson(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  async function chooseJson([file]: File[]) {
     setFileName(file.name);
     importEvents.reset();
     try {
@@ -117,18 +116,15 @@ export function ImportEventsDialog({ existing, onClose }: { existing: CalendarEv
           <pre className="mt-2 max-h-64 overflow-auto rounded bg-bg p-2">{EXAMPLE_EVENTS_JSON}</pre>
         </details>
 
-        <label className="mt-4 block text-sm font-semibold" htmlFor="events-json">Events JSON file</label>
-        <input id="events-json" type="file" accept=".json,application/json" onChange={chooseJson} className="mt-1 block w-full text-sm" />
-
-        <label className="mt-3 block text-sm font-semibold" htmlFor="events-images">Image files</label>
-        <input
-          id="events-images" type="file" accept="image/*" multiple
-          onChange={(e) => setImages([...(e.target.files ?? [])])}
-          className="mt-1 block w-full text-sm"
+        <FileDropField label="Events JSON file" kind="json" disabled={busy} onFiles={chooseJson} />
+        <FileDropField
+          label="Image files"
+          kind="image"
+          multiple
+          disabled={busy}
+          hint="Optional. Pick only NEW images (the game's images folder works too) — ones already uploaded before are reused."
+          onFiles={setImages}
         />
-        <p className="mt-1 text-xs text-ink-dim">
-          Optional. Pick only NEW images (the game's <code>images</code> folder works too) — ones already uploaded before are reused.
-        </p>
 
         {parsed?.error && <p role="alert" className="mt-3 text-sm text-fire">{parsed.error}</p>}
 

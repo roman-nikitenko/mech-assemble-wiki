@@ -10,6 +10,7 @@ import type { AircraftGrade } from "../lib/aircraftGrade";
     Named GameType because "Type" collides with too much in TS-land. */
 export interface GameType {
   id: string;
+  createdAt: string;
   name: string;
   iconUrl: string | null;
 }
@@ -55,6 +56,7 @@ export interface DroneInput {
 /** A drone type in the admin catalog (name + icon) — separate from GameType. */
 export interface DroneType {
   id: string;
+  createdAt: string;
   name: string;
   iconUrl: string | null;
 }
@@ -242,7 +244,6 @@ export interface Weapon {
   tier: MechRank;
   rankUpPreview: string[];
   imageUrl: string | null;
-  iconUrl: string | null;
   type: GameType | null;
   upgrades: UpgradeNode[];
   weaponSkins: WeaponSkinRow[];
@@ -263,9 +264,8 @@ export interface WeaponDetail {
   tier: MechRank;
   rankUpPreview: string[];
   imageUrl: string | null;
-  iconUrl: string | null;
   type: GameType | null;
-  mech: { id: string; slug: string | null; name: string; iconUrl: string | null; specialBonus: string | null } | null;
+  mech: { id: string; slug: string | null; name: string; imageUrl: string | null; specialBonus: string | null } | null;
   pilot: { id: string; name: string; iconUrl: string | null; relationshipBonus: string | null } | null;
   weaponSkins: WeaponSkinRow[];
   helpers: Helper[];
@@ -284,7 +284,6 @@ export interface WeaponSummary {
   tier: MechRank;
   rankUpPreview: string[];
   imageUrl: string | null;
-  iconUrl: string | null;
   type: GameType | null;
   mech: { id: string; name: string } | null;
   pilot: { id: string; name: string } | null;
@@ -306,7 +305,6 @@ export interface WeaponInput {
   mechId?: string | null;
   pilotId?: string | null;
   imageUrl?: string | null;
-  iconUrl?: string | null;
   skins?: { name: string; bonuses: string[]; imageUrl?: string | null }[];
   skills?: {
     // Existing node id (keeps ids stable on re-save so builds don't break);
@@ -371,9 +369,6 @@ export interface AwakeningCostTier {
 export interface MechDetail extends MechSummary {
   specialBonus: string | null;
   lore: string | null;
-  iconUrl: string | null;
-  // Art shown inside this mech's skill cards (build editor).
-  cardSkillIconUrl: string | null;
   // S only: uploaded 3D viewer of the SS skin (url of its index.html).
   ssViewerUrl: string | null;
   // Positional (index = rank): interior entries may be "" on purpose.
@@ -389,7 +384,6 @@ export interface MechDetail extends MechSummary {
     attributes: AccessoryAttribute[];
     exclusiveEffect: string | null;
     imageUrl: string | null;
-    iconUrl: string | null;
   } | null;
   pilot: {
     id: string;
@@ -424,8 +418,6 @@ export interface MechInput {
   // Bonuses are positional (index i = ★i+1); blanks mean "no perk at that star".
   skins?: { name: string; bonuses: string[]; imageUrl?: string | null }[];
   imageUrl?: string | null;
-  iconUrl?: string | null;
-  cardSkillIconUrl?: string | null;
   // Omit to leave the 3D view as it is; null removes it.
   ssViewerUrl?: string | null;
   // Trait NAMES, not ids — the server finds-or-creates catalog rows by name.
@@ -461,9 +453,8 @@ export interface Pilot {
   relationshipBonus: string | null;
   bonusPerLevel: string[];
   iconUrl: string | null;
-  backgroundUrl: string | null;
-  mech: { id: string; name: string; rank: MechRank; iconUrl: string | null } | null;
-  weapon: { id: string; name: string; iconUrl: string | null } | null;
+  mech: { id: string; name: string; rank: MechRank; imageUrl: string | null } | null;
+  weapon: { id: string; name: string; imageUrl: string | null } | null;
 }
 
 /** Payload for POST/PUT /api/pilots. */
@@ -473,7 +464,6 @@ export interface PilotInput {
   relationshipBonus?: string | null;
   bonusPerLevel?: string[];
   iconUrl?: string | null;
-  backgroundUrl?: string | null;
   mechId?: string | null;
   weaponId?: string | null;
 }
@@ -494,8 +484,7 @@ export interface AccessorySummary {
   attributes: AccessoryAttribute[];
   exclusiveEffect: string | null;
   imageUrl: string | null;
-  iconUrl: string | null;
-  mech: { id: string; slug: string | null; name: string; iconUrl: string | null } | null;
+  mech: { id: string; slug: string | null; name: string; imageUrl: string | null } | null;
 }
 
 /** One accessory as it appears inside a set — GET /api/accessory-sets sends a
@@ -505,7 +494,6 @@ export interface AccessorySetPiece {
   id: string;
   name: string;
   tier: MechRank;
-  iconUrl: string | null;
   imageUrl: string | null;
   /** Stat rows shown in the public tile's popover, e.g. [{DEF, 15%}, {DEF, 450}]. */
   attributes: AccessoryAttribute[];
@@ -514,6 +502,7 @@ export interface AccessorySetPiece {
 /** A named group of accessories granting `bonus` once every piece is held. */
 export interface AccessorySet {
   id: string;
+  createdAt: string;
   name: string;
   bonus: string | null;
   sortOrder: number;
@@ -533,6 +522,7 @@ export interface AccessorySetInput {
     also grants fourPieceBonus. Both are free-text sentences from the game. */
 export interface ArsenalSet {
   id: string;
+  createdAt: string;
   name: string;
   iconUrl: string | null;
   twoPieceBonus: string | null;
@@ -558,6 +548,7 @@ export type ArsenalSlot = "Breastplate" | "Greaves" | "Boots" | "Gauntlets" | "B
     live in lib/arsenalQualities.ts. */
 export interface ArsenalPiece {
   id: string;
+  createdAt: string;
   name: string;
   iconUrl: string | null;
   slot: ArsenalSlot;
@@ -591,6 +582,7 @@ export interface AchievementReward {
     1-4; its art comes from lib/achievementQuality.ts. Up to 6 rewards. */
 export interface HiddenAchievement {
   id: string;
+  createdAt: string;
   name: string;
   description: string;
   iconUrl: string | null;
@@ -717,7 +709,6 @@ export interface AccessoryInput {
   attributes?: AccessoryAttribute[];
   exclusiveEffect?: string | null;
   imageUrl?: string | null;
-  iconUrl?: string | null;
 }
 
 /** One metric card's numbers: running total + activity in the last 30 days. */
@@ -757,6 +748,7 @@ export type ModuleTargetKind = "Weapon" | "Mech";
     effects are keyed off of. */
 export interface ModuleQuality {
   id: string;
+  createdAt: string;
   name: string;
   iconUrl: string | null;
   hp: string;
@@ -787,14 +779,15 @@ export interface ModuleBonusRow {
   slot: number;
   effectText: string;
   sortOrder: number;
-  mech: { id: string; slug: string | null; name: string; iconUrl: string | null } | null;
-  weapon: { id: string; slug: string | null; name: string; iconUrl: string | null } | null;
+  mech: { id: string; slug: string | null; name: string; imageUrl: string | null } | null;
+  weapon: { id: string; slug: string | null; name: string; imageUrl: string | null } | null;
 }
 
 /** Shape of GET /api/modules rows — includes each module's Effect 2/3 bonuses
     (per-module; the same at every quality that unlocks them). */
 export interface ModuleSummary {
   id: string;
+  createdAt: string;
   name: string;
   iconUrl: string | null;
   // Effect 2 and Effect 3 each target weapons OR mechs independently.
@@ -939,6 +932,7 @@ export interface EventInput {
 
 export interface CalendarEvent extends EventInput {
   id: string;
+  createdAt: string;
 }
 
 export interface EventImportResult {

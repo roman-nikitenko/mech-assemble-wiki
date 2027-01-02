@@ -4,6 +4,7 @@ import { imageSrc, useDeleteModule, useModules } from "../../api/client";
 import type { ModuleSummary } from "../../api/types";
 import { LoadingSkeleton } from "../../components/LoadingSkeleton";
 import { ErrorPanel } from "../../components/ErrorPanel";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 export function AdminModulesPage() {
   const { data, isPending, isError, refetch } = useModules();
@@ -45,7 +46,7 @@ export function AdminModulesPage() {
                   </td>
                 </tr>
               )}
-              {(data ?? []).map((module) => (
+              {sortNewestFirst(data ?? []).map((module) => (
                 <tr key={module.id} className="border-t border-edge">
                   <td className="px-4 py-2">
                     {module.iconUrl ? (

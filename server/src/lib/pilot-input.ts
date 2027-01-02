@@ -7,7 +7,6 @@ export interface PilotInput {
   relationshipBonus: string | null;
   bonusPerLevel: string[];
   iconUrl: string | null;
-  backgroundUrl: string | null;
   mechId: string | null;
   weaponId: string | null;
 }
@@ -57,7 +56,7 @@ export function parsePilotInput(body: unknown): ParseResult {
     return { ok: false, message: "weaponId must be a weapon id string or null." };
   }
 
-  const optionalFields = ["unlockBoost", "relationshipBonus", "iconUrl", "backgroundUrl"] as const;
+  const optionalFields = ["unlockBoost", "relationshipBonus", "iconUrl"] as const;
   const parsed: Record<string, string | null> = {};
   for (const field of optionalFields) {
     const v = optionalString(b[field]);
@@ -85,7 +84,6 @@ export function parsePilotInput(body: unknown): ParseResult {
       unlockBoost: parsed.unlockBoost,
       relationshipBonus: parsed.relationshipBonus,
       iconUrl: parsed.iconUrl,
-      backgroundUrl: parsed.backgroundUrl,
     },
   };
 }

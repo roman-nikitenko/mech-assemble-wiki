@@ -9,7 +9,7 @@ import {
 
 export const ACCESSORY_FORMAT = "mech-assemble-accessory";
 
-const TEXT_FIELDS = ["tier", "mech", "exclusiveEffect", "image", "icon"] as const;
+const TEXT_FIELDS = ["tier", "mech", "exclusiveEffect", "image"] as const;
 type TextField = (typeof TEXT_FIELDS)[number];
 
 export type ParsedAccessoryFile = { name: string } & Partial<Record<TextField, string>> & {
@@ -43,7 +43,7 @@ function parse(json: unknown): ParsedAccessoryFile {
 
 export const parseAccessoryFile = (json: unknown): ParseResult<ParsedAccessoryFile> => runParser(() => parse(json));
 
-export const accessoryImageKeys = (file: ParsedAccessoryFile) => imageKeys([file.image, file.icon]);
+export const accessoryImageKeys = (file: ParsedAccessoryFile) => imageKeys([file.image]);
 
 export interface AccessoryImportContext {
   mechs: Named[];
@@ -88,8 +88,6 @@ export function planAccessoryImport(
 
   const image = imageUrl(file.image, urls);
   if (image) patch.imageUrl = image;
-  const icon = imageUrl(file.icon, urls);
-  if (icon) patch.iconUrl = icon;
 
   const plan: AccessoryImportPlan = { patch, tierSkills: [], warnings };
   if (file.attributes) {
@@ -112,6 +110,5 @@ export const EXAMPLE_ACCESSORY_JSON = `{
     { "name": "HP", "value": "32.00k" }
   ],
   "exclusiveEffect": "In guild battles, the spiral sword is released every 10 seconds",
-  "image": "shadow-mask.png",
-  "icon": "shadow-mask-icon.png"
+  "image": "shadow-mask.png"
 }`;

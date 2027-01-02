@@ -30,8 +30,6 @@ export interface MechInput {
   // "rank 4 only" stays at index 3; only trailing blanks are trimmed.
   rankUpPreview: string[];
   imageUrl: string | null;
-  iconUrl: string | null;
-  cardSkillIconUrl: string | null;
   // 3D SS view (S only). Tri-state: undefined = leave untouched, null = remove.
   ssViewerUrl: string | null | undefined;
   // Trait NAMES, not ids: the admin types them as free text and the router
@@ -120,7 +118,7 @@ export function parseMechInput(body: unknown): ParseResult {
     }
   }
 
-  const optionalFields = ["slug", "epithet", "specialBonus", "lore", "imageUrl", "iconUrl", "cardSkillIconUrl"] as const;
+  const optionalFields = ["slug", "epithet", "specialBonus", "lore", "imageUrl"] as const;
   const parsed: Record<string, string | null> = {};
   for (const field of optionalFields) {
     const v = optionalString(b[field]);
@@ -202,8 +200,6 @@ export function parseMechInput(body: unknown): ParseResult {
       lore: parsed.lore,
       rankUpPreview,
       imageUrl: parsed.imageUrl,
-      iconUrl: parsed.iconUrl,
-      cardSkillIconUrl: parsed.cardSkillIconUrl,
       // A Standard mech never keeps a viewer, even if the field was omitted.
       ssViewerUrl: b.rank === "S" ? (viewer as string | null | undefined) : null,
       skills: skillsResult.value,

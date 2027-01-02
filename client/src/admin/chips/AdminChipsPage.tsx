@@ -8,6 +8,7 @@ import { chipIcon, chipPartIcon } from "../../lib/chipArt";
 import { CHIP_CATEGORIES, CHIP_QUALITIES } from "../../lib/chipQualities";
 import { downloadChipsJson } from "../../lib/chipsExport";
 import { ImportChipsDialog } from "./ImportChipsDialog";
+import { sortNewestFirst } from "../../lib/sortNewestFirst";
 
 export function AdminChipsPage() {
   const { data, isPending, isError, refetch } = useChips();
@@ -18,7 +19,7 @@ export function AdminChipsPage() {
   const [category, setCategory] = useState<ChipCategory | "">("");
 
   const query = search.trim().toLowerCase();
-  const visible = (data ?? []).filter(
+  const visible = sortNewestFirst(data ?? []).filter(
     (c) => (!query || c.name.toLowerCase().includes(query)) && (category === "" || c.category === category),
   );
 

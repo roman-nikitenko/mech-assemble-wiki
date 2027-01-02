@@ -5,14 +5,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AccessorySetsTab } from "./AccessorySetsTab";
 
 const accessories = [
-  { id: "a1", name: "Abyssal Gauntlet", tier: "S", attributes: [], exclusiveEffect: null, imageUrl: null, iconUrl: null, mech: null },
-  { id: "a2", name: "Shadow Mask", tier: "S", attributes: [], exclusiveEffect: null, imageUrl: null, iconUrl: null, mech: null },
+  { id: "a1", name: "Abyssal Gauntlet", tier: "S", attributes: [], exclusiveEffect: null, imageUrl: null, mech: null },
+  { id: "a2", name: "Shadow Mask", tier: "S", attributes: [], exclusiveEffect: null, imageUrl: null, mech: null },
 ];
 
 const sets = [
   {
     id: "s1", name: "Abyssal Regalia", bonus: "ATK +10%", sortOrder: 0,
-    accessories: [{ id: "a1", name: "Abyssal Gauntlet", tier: "S", iconUrl: null, imageUrl: null }],
+    accessories: [{ id: "a1", name: "Abyssal Gauntlet", tier: "S", imageUrl: null }],
   },
 ];
 
@@ -39,8 +39,8 @@ function renderTab(existing = sets) {
         accessories: (sent.accessoryIds ?? []).map((id: string) => {
           const found = accessories.find((a) => a.id === id);
           return found
-            ? { id: found.id, name: found.name, tier: found.tier, iconUrl: found.iconUrl, imageUrl: found.imageUrl }
-            : { id, name: id, tier: "S", iconUrl: null, imageUrl: null };
+            ? { id: found.id, name: found.name, tier: found.tier, imageUrl: found.imageUrl }
+            : { id, name: id, tier: "S", imageUrl: null };
         }),
       };
     }

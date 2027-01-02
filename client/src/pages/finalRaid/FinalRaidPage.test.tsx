@@ -7,6 +7,7 @@ import { FinalRaidPage } from "./FinalRaidPage";
 import type { ArsenalPiece, ArsenalSet, HiddenAchievement } from "../../api/types";
 
 const piece = (over: Partial<ArsenalPiece> & { id: string; name: string }): ArsenalPiece => ({
+  createdAt: "2026-01-01T00:00:00Z",
   iconUrl: null,
   slot: "Belt",
   qualityMin: 1,
@@ -35,7 +36,7 @@ const pieces: ArsenalPiece[] = [
 
 const sets: ArsenalSet[] = [
   {
-    id: "s1",
+    createdAt: "2026-01-01T00:00:00Z", id: "s1",
     name: "Swift Set",
     iconUrl: null,
     twoPieceBonus: "Fire Rate +100%",
@@ -48,7 +49,7 @@ const sets: ArsenalSet[] = [
 const achievements: HiddenAchievement[] = [
   // Deliberately lower quality first, to prove the page re-orders them.
   {
-    id: "a1",
+    createdAt: "2026-01-01T00:00:00Z", id: "a1",
     name: "Lone Wolf",
     description: "Clear the remaining enemies after your teammate is defeated.",
     iconUrl: null,
@@ -60,7 +61,7 @@ const achievements: HiddenAchievement[] = [
     sortOrder: 0,
   },
   {
-    id: "a2",
+    createdAt: "2026-01-01T00:00:00Z", id: "a2",
     name: "Frenzy Master",
     description: "Rank #1 in Final Raid settlement.",
     iconUrl: null,

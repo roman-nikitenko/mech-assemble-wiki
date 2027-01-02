@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useImportChips } from "../../api/client";
 import type { Chip } from "../../api/types";
+import { FileDropField } from "../FileDropField";
 import { parseChipsFile, type ImportParse } from "../../lib/chipsImport";
 
 // FileReader rather than file.text(): it works in every browser and in the
@@ -29,9 +30,7 @@ export function ImportChipsDialog({
   const [fileName, setFileName] = useState("");
   const importChips = useImportChips();
 
-  async function choose(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  async function choose([file]: File[]) {
     setFileName(file.name);
     importChips.reset();
     setParsed(parseChipsFile(await readText(file)));
@@ -48,7 +47,7 @@ export function ImportChipsDialog({
         <p className="mt-1 text-sm text-ink-dim">
           Choose the game's <code>chips_data.json</code> or a file you exported from this page.
         </p>
-        <input type="file" accept=".json,application/json" aria-label="Chips JSON file" onChange={choose} className="mt-3 block w-full text-sm" />
+        <FileDropField label="Chips JSON file" kind="json" disabled={importChips.isPending} onFiles={choose} />
 
         {parsed && !parsed.ok && (
           <p role="alert" className="mt-3 text-sm text-fire">

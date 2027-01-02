@@ -7,7 +7,7 @@ import { CalendarPage } from "./CalendarPage";
 import type { CalendarEvent } from "../api/types";
 
 const ev = (over: Partial<CalendarEvent>): CalendarEvent => ({
-  id: over.name ?? "x", gameId: null, name: "x", category: "draw", startDate: "2026-11-01", endDate: "2026-11-07",
+  createdAt: "2026-01-01T00:00:00Z", id: over.name ?? "x", gameId: null, name: "x", category: "draw", startDate: "2026-11-01", endDate: "2026-11-07",
   minServerDay: null, featuring: null, iconUrl: null, backgroundUrl: null, otherBackgrounds: [], rewards: [], ...over,
 });
 const EVENTS: CalendarEvent[] = [
